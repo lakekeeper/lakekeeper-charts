@@ -277,7 +277,7 @@ spec:
         format: json
         valueLocation: demand
         # Tasks of this queue per Job: each Job runs `concurrencyPerQueue` workers of every queue of the group.
-        targetValue: "1"
+        targetValue: "2"
         activationTargetValue: "0"
   jobTargetRef:
     parallelism: 1
@@ -362,7 +362,7 @@ spec:
               - name: LAKEKEEPER__TASK_OPTIMIZE_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS
-                value: "1"
+                value: "2"
               - name: LAKEKEEPER__TASK_REMOVE_ORPHAN_FILES_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_SOFT_DELETION_WORKERS
@@ -378,9 +378,9 @@ spec:
               - name: LAKEKEEPER__TASK_DRAIN_TIMEOUT
                 value: 0s
               - name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS
-                value: "5"
+                value: "8"
               - name: LAKEKEEPER__PG_WRITE_POOL_CONNECTIONS
-                value: "4"
+                value: "6"
               - name: RUST_LOG
                 value: info
             args:
@@ -427,7 +427,7 @@ spec:
               - name: LAKEKEEPER__TASK_OPTIMIZE_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS
-                value: "1"
+                value: "2"
               - name: LAKEKEEPER__TASK_REMOVE_ORPHAN_FILES_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_SOFT_DELETION_WORKERS
@@ -443,9 +443,9 @@ spec:
               - name: LAKEKEEPER__TASK_DRAIN_TIMEOUT
                 value: 0s
               - name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS
-                value: "5"
+                value: "8"
               - name: LAKEKEEPER__PG_WRITE_POOL_CONNECTIONS
-                value: "4"
+                value: "6"
               - name: RUST_LOG
                 value: info
             envFrom:

@@ -135,6 +135,8 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
+              - name: LAKEKEEPER__TASK_MAX_LIFETIME
+                value: 3600s
               - name: LAKEKEEPER__TASK_DRAIN_TIMEOUT
                 value: 0s
               - name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS
@@ -196,6 +198,8 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
+              - name: LAKEKEEPER__TASK_MAX_LIFETIME
+                value: 3600s
               - name: LAKEKEEPER__TASK_DRAIN_TIMEOUT
                 value: 0s
               - name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS

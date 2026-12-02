@@ -114,10 +114,10 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- if and (ne $mode "catalog") (not (and (hasKey $c "drainTimeout") (hasKey $c "keda"))) }}
 {{- fail (printf "%s.mode is %s, but taskWorkers has no drainTimeout or keda settings: the values come from an older chart version, for example after helm upgrade --reuse-values. Upgrade with --reset-then-reuse-values, which adds the defaults of this chart version." $path $mode) }}
 {{- end }}
-{{- if or (not (kindIs "slice" $group.queues)) (empty $group.queues) }}
+{{- if and (ne $mode "catalog") (or (not (kindIs "slice" $group.queues)) (empty $group.queues)) }}
 {{- fail (printf "%s.queues must list at least one task queue, such as [expire_snapshots, remove_orphan_files]." $path) }}
 {{- end }}
-{{- range $queue := $group.queues }}
+{{- range $queue := (kindIs "slice" $group.queues | ternary $group.queues list) }}
 {{- if eq (toString $queue) "optimize" }}
 {{- fail (printf "%s.queues: optimize cannot be in a group. Optimize workers need size classes and a spill disk: use optimizeWorkers." $path) }}
 {{- end }}
@@ -153,8 +153,8 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- if not (regexMatch "^[1-9][0-9]*m?$" (toString $group.resources.cpu)) }}
 {{- fail (printf "%s.resources.cpu is %q; it must be a whole number of CPUs, such as 1, or millicores, such as 500m." $path (toString $group.resources.cpu)) }}
 {{- end }}
-{{- if not (include "lakekeeper.workers.quantityBytes" $group.resources.memory) }}
-{{- fail (printf "%s.resources.memory is %q; it must be a whole number with an optional suffix, such as 4Gi." $path (include "lakekeeper.workers.quantityText" $group.resources.memory)) }}
+{{- if has (include "lakekeeper.workers.quantityBytes" $group.resources.memory) (list "" "0") }}
+{{- fail (printf "%s.resources.memory is %q; it must be a whole number above 0 with an optional suffix, such as 4Gi." $path (include "lakekeeper.workers.quantityText" $group.resources.memory)) }}
 {{- end }}
 {{- include "lakekeeper.taskWorkers.knownKeys" (dict "values" $group.keda "path" (printf "%s.keda" $path) "keys" (list "maxJobs")) }}
 {{- include "lakekeeper.taskWorkers.knownKeys" (dict "values" $group.standing "path" (printf "%s.standing" $path) "keys" (list "replicas")) }}

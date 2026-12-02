@@ -85,7 +85,7 @@ Turning the workers off, switching the mode, renaming or removing a class, or un
 
 Each worker opens up to 2 read and 2 write connections to Postgres (`optimizeWorkers.databasePoolConnections`). Make sure Postgres allows 4 more connections for every worker that can run at the same time (`keda.maxJobs` or `standing.replicas` of each class).
 
-With Helm 4 and `keda`, write CPU, memory and size values that reach the worker Jobs (`catalog.extraVolumes`, `optimizeWorkers.extraInitContainers`, `optimizeWorkers.extraVolumes`) as Kubernetes writes them, and quote numbers: `"1"`, `500m`, `1Gi`, not `1`, `1000m` or `1024Mi`. KEDA rewrites other forms, and the next `helm upgrade` fails with a conflict.
+With Helm 4 and `keda`, write CPU, memory and size values that reach the worker Jobs (`catalog.extraVolumes`, and `extraInitContainers` and `extraVolumes` of `optimizeWorkers` and `taskWorkers`) as Kubernetes writes them, and quote numbers: `"1"`, `500m`, `1Gi`, not `1`, `1000m` or `1024Mi`. KEDA rewrites other forms, and the next `helm upgrade` fails with a conflict.
 
 Lakekeeper can also run optimize in the catalog Pods (`LAKEKEEPER__TASK_OPTIMIZE_WORKERS`), but we do not recommend it: compaction needs a lot of memory and CPU, which the API then lacks.
 
@@ -108,16 +108,19 @@ taskWorkers:
 - `standing`: in worker Pods that always run (`standing.replicas`, default 1). No KEDA needed.
 - `keda`: in worker Pods that KEDA starts only when there is work (`keda.maxJobs`, default 2). Install KEDA first. KEDA reads the number of tasks from port 9000 of the catalog Pods.
 
-The catalog Pods then stop running these tasks and restart once. Each worker Pod has 1 CPU and 4 GiB memory and runs one task of each queue at a time. It opens up to 14 connections to Postgres. If a worker Pod runs out of memory, raise `resources.memory`. If tasks wait too long, raise `standing.replicas`, `keda.maxJobs` or `concurrencyPerQueue`.
+The catalog Pods then stop running these tasks and restart once. Worker Pods do not get the Pod labels, annotations and extra containers of the catalog: set the ones they need under `taskWorkers`, for example a workload identity label. With `keda`, the notes on NetworkPolicies and Helm 4 under Optimize Workers apply too. Each worker Pod has 1 CPU and 4 GiB memory and runs one task of each queue at a time. It opens up to 14 connections to Postgres. If a worker Pod runs out of memory, raise `resources.memory`. If tasks wait too long, raise `standing.replicas`, `keda.maxJobs` or `concurrencyPerQueue`.
 
-To give one queue its own Pods, for example with more memory, put it in a new group:
+To give each queue its own Pods, for example with more memory for orphan file removal, replace the shipped group with your own groups:
 
 ```yaml
 taskWorkers:
   groups:
-    snapshots-and-orphans:
+    snapshots-and-orphans: null
+    snapshots:
       mode: standing
       queues: [expire_snapshots]
+      resources: { cpu: "1", memory: 4Gi }
+      standing: { replicas: 1 }
     orphans:
       mode: standing
       queues: [remove_orphan_files]
@@ -318,7 +321,7 @@ taskWorkers:
 | optimizeWorkers.enabled | bool | `false` | Run optimize workers for each size class, see `optimizeWorkers.mode`. Sets `LAKEKEEPER__OPTIMIZE__AVAILABLE=true` and the size class list on the catalog Pods and the workers. |
 | optimizeWorkers.extraEnv | list | `[]` | Additional `env` of the workers. The workers also get `catalog.config` and `catalog.extraEnv`, except the names the chart sets only for workers (such as the task worker counts and the drain timeout). A name set more than once takes its last value: `catalog.extraEnv` overrides the chart, this overrides `catalog.extraEnv`, and the class `extraEnv` overrides this. |
 | optimizeWorkers.extraEnvFrom | list | `[]` | Additional `envFrom` of the workers and their `check-db` init container, after `catalog.extraEnvFrom`. |
-| optimizeWorkers.extraInitContainers | list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html> | `[]` |  Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`, Kubernetes 1.29 or later), for example a Vault agent. There is no key for regular extra containers: a container that keeps running keeps the Job from completing. |
+| optimizeWorkers.extraInitContainers | list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html> | `[]` |  Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`, Kubernetes 1.29 or later), for example a Vault agent. There is no key for regular extra containers: a container that keeps running keeps the Job from completing. The worker Pods do not get `catalog.extraContainers` or `catalog.extraInitContainers`. |
 | optimizeWorkers.extraVolumeMounts | list | `[]` | Additional volume mounts of the worker container and its `check-db` init container, after `catalog.extraVolumeMounts`. |
 | optimizeWorkers.extraVolumes | list | `[]` | Additional volumes of the worker Pods, after `catalog.extraVolumes`. |
 | optimizeWorkers.keda.activeDeadlineSeconds | int | `nil` | Kubernetes stops a Job that runs longer than this, in seconds (`activeDeadlineSeconds`). Empty: `keda.maxLifetime` plus the run limit of an optimize run (3600 seconds) plus 600 seconds to start. A value you set must be at least that. |
@@ -329,8 +332,8 @@ taskWorkers:
 | optimizeWorkers.keda.successfulJobsHistoryLimit | int | `3` | Number of finished Jobs KEDA keeps. |
 | optimizeWorkers.mode | string | `"keda"` | How the workers of every size class run. `keda`: a KEDA ScaledJob per class starts Jobs only while tasks of the class wait or run, up to `keda.maxJobs`. A Job ends after `keda.idleExitAfter` without tasks. Nodes are free while there is nothing to do. Requires KEDA in the cluster; the chart also renders a ClusterIP Service `<fullname>-metrics` that KEDA reads the demand from. `standing`: a Deployment per class runs `standing.replicas` workers all the time, so tasks start at once. No KEDA needed. The workers restart with each new chart version and each change of the catalog configuration or the worker Pods, not when only `standing.replicas` changes. |
 | optimizeWorkers.nodeSelector | object | `{}` | Node selector of the worker Pods. |
-| optimizeWorkers.podAnnotations | object | `{}` | Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored. Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value here wins. For what happens to a running task when a node is drained, see `drainTimeout`. |
-| optimizeWorkers.podLabels | object | `{}` | Labels of the worker Pods. |
+| optimizeWorkers.podAnnotations | object | `{}` | Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored. Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value here wins. For what happens to a running task when a node is drained, see `drainTimeout`. The worker Pods do not get `catalog.podAnnotations`. |
+| optimizeWorkers.podLabels | object | `{}` | Labels of the worker Pods. The worker Pods do not get `catalog.podLabels`: add the labels they need here, for example for workload identity. |
 | optimizeWorkers.priorityClassName | string | `nil` | Priority class of the worker Pods. |
 | optimizeWorkers.sizeClasses | list | `[{"keda":{"maxJobs":2},"name":"small","resources":{"cpu":"2","memory":"8Gi"},"standing":{"replicas":1}}]` | Size classes. A list, so that your list replaces the default class. Lakekeeper estimates the CPUs and memory each optimize task needs and sends it to the smallest class that fits. A task larger than every class runs in the largest class and takes more runs. If a task turns out larger than its class, or its worker runs out of memory, it moves to a larger class. Tasks of a class whose Pods cannot start wait; they do not move to a smaller class. `name` (lower case letters, digits and hyphens, starting with a letter and not ending with a hyphen) names the class and its Kubernetes resources. `resources.cpu` (whole CPUs) and `resources.memory` are the request and the limit of the worker Pod. Every class needs the same memory per CPU and a different number of CPUs. We recommend at least `4Gi` per CPU: with less, a worker uses fewer CPUs than its class has. `keda.maxJobs` is the largest number of Jobs KEDA runs of this class at the same time (`mode: keda`). `standing.replicas` is the number of workers that always run for this class (`mode: standing`). A class can keep both, so that switching the mode needs no other change. `nodeSelector`, `tolerations` and `affinity` of a class replace the `optimizeWorkers.*` values for that class; `extraEnv` of a class is added after `optimizeWorkers.extraEnv`. `spill` of a class can set `type`, `size` and `pvc`, which override `optimizeWorkers.spill` for that class. |
 | optimizeWorkers.spill.pvc.storageClassName | string | `""` | Storage class of the claims. Empty: the cluster's default storage class. |
@@ -372,21 +375,21 @@ taskWorkers:
 | serviceAccount.create | bool | `true` | Specifies whether a service account should be created. If `false`, you must create the you must create the service account outside this chart with name: `serviceAccount.name` |
 | serviceAccount.name | string | `""` | Name of the service account to use. If not set and create is true, a name is generated using the fullname |
 | taskWorkers.affinity | object | `{}` | Affinity of the worker Pods. |
-| taskWorkers.drainTimeout | string | `"0s"` | How long running tasks continue after SIGTERM (`LAKEKEEPER__TASK_DRAIN_TIMEOUT`). With `0s`, a running task stops at once, and Lakekeeper tries it again later. |
+| taskWorkers.drainTimeout | string | `"0s"` | How long running tasks continue after SIGTERM (`LAKEKEEPER__TASK_DRAIN_TIMEOUT`). With `0s`, a running task stops at once and may run again later. |
 | taskWorkers.extraEnv | list | `[]` | Additional `env` of the workers. The workers also get `catalog.config` and `catalog.extraEnv`, except the names the chart sets only for workers (such as the task worker counts and the drain timeout). A name set more than once takes its last value: `catalog.extraEnv` overrides the chart, this overrides `catalog.extraEnv`, and the group's `extraEnv` overrides this. |
 | taskWorkers.extraEnvFrom | list | `[]` | Additional `envFrom` of the workers and their `check-db` init container, after `catalog.extraEnvFrom`. |
-| taskWorkers.extraInitContainers | list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html> | `[]` |  Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`, Kubernetes 1.29 or later). There is no key for regular extra containers: a container that keeps running keeps the Job from completing. |
+| taskWorkers.extraInitContainers | list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html> | `[]` |  Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`, Kubernetes 1.29 or later). There is no key for regular extra containers: a container that keeps running keeps the Job from completing. The worker Pods do not get `catalog.extraContainers` or `catalog.extraInitContainers`. |
 | taskWorkers.extraVolumeMounts | list | `[]` | Additional volume mounts of the worker container and its `check-db` init container, after `catalog.extraVolumeMounts`. |
 | taskWorkers.extraVolumes | list | `[]` | Additional volumes of the worker Pods, after `catalog.extraVolumes`. |
 | taskWorkers.groups | object | `{"snapshots-and-orphans":{"concurrencyPerQueue":1,"keda":{"maxJobs":2},"mode":"catalog","queues":["expire_snapshots","remove_orphan_files"],"resources":{"cpu":"1","memory":"4Gi"},"standing":{"replicas":1}}}` | Groups of task queues, by name. See [Task Workers](#task-workers). |
 | taskWorkers.keda.failedJobsHistoryLimit | int | `10` | Number of failed Jobs KEDA keeps for each group. |
 | taskWorkers.keda.idleExitAfter | string | `"180s"` | A worker Job stops after none of its queues had a task for this long (`LAKEKEEPER__TASK_IDLE_EXIT_AFTER`). |
-| taskWorkers.keda.maxLifetime | string | `nil` | A worker Job stops taking tasks this long after it started (`LAKEKEEPER__TASK_MAX_LIFETIME`). Empty (recommended): no limit. |
+| taskWorkers.keda.maxLifetime | string | `"3600s"` | A worker Job stops taking tasks this long after it started (`LAKEKEEPER__TASK_MAX_LIFETIME`) and ends when its running tasks end. This way, busy Jobs also pick up a new chart version or configuration. |
 | taskWorkers.keda.pollingInterval | int | `15` | How often KEDA asks the demand endpoint, in seconds. |
 | taskWorkers.keda.successfulJobsHistoryLimit | int | `3` | Number of finished Jobs KEDA keeps for each group. |
 | taskWorkers.nodeSelector | object | `{}` | Node selector of the worker Pods. |
-| taskWorkers.podAnnotations | object | `{}` | Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored. Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value here wins. |
-| taskWorkers.podLabels | object | `{}` | Labels of the worker Pods. |
+| taskWorkers.podAnnotations | object | `{}` | Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored. Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value here wins. The worker Pods do not get `catalog.podAnnotations`. |
+| taskWorkers.podLabels | object | `{}` | Labels of the worker Pods. The worker Pods do not get `catalog.podLabels`: add the labels they need here, for example for workload identity. |
 | taskWorkers.priorityClassName | string | `nil` | Priority class of the worker Pods. |
 | taskWorkers.terminationGracePeriodSeconds | int | `60` | Grace period of the worker Pods. Must be at least 30 seconds above `drainTimeout`. |
 | taskWorkers.tolerations | list | `[]` | Tolerations of the worker Pods. |

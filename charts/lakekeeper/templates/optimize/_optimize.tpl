@@ -138,6 +138,9 @@ Checks the optimizeWorkers values; fails the render with a message that names th
 {{- fail (printf "optimizeWorkers.sizeClasses %s: spill.size is %q; it must be a whole number with an optional suffix and at least 1Gi, such as 20Gi." $name (include "lakekeeper.workers.quantityText" $classSpill.size)) }}
 {{- end }}
 {{- $bytes := include "lakekeeper.workers.quantityBytes" $class.resources.memory }}
+{{- if eq $bytes "0" }}
+{{- fail (printf "optimizeWorkers.sizeClasses %s: resources.memory is %q; it must be above 0, such as 8Gi." $name (toString $class.resources.memory)) }}
+{{- end }}
 {{- if not $bytes }}
 {{- fail (printf "optimizeWorkers.sizeClasses %s: resources.memory is %q; it must be a whole number with an optional suffix, such as 8Gi." $name (toString $class.resources.memory)) }}
 {{- end }}

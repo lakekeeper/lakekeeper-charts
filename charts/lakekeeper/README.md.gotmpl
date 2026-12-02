@@ -85,7 +85,7 @@ Turning the workers off, switching the mode, renaming or removing a class, or un
 
 Each worker opens up to 2 read and 2 write connections to Postgres (`optimizeWorkers.databasePoolConnections`). Make sure Postgres allows 4 more connections for every worker that can run at the same time (`keda.maxJobs` or `standing.replicas` of each class).
 
-With Helm 4 and `keda`, write CPU, memory and size values that reach the worker Jobs (`catalog.extraVolumes`, `optimizeWorkers.extraInitContainers`, `optimizeWorkers.extraVolumes`) as Kubernetes writes them, and quote numbers: `"1"`, `500m`, `1Gi`, not `1`, `1000m` or `1024Mi`. KEDA rewrites other forms, and the next `helm upgrade` fails with a conflict.
+With Helm 4 and `keda`, write CPU, memory and size values that reach the worker Jobs (`catalog.extraVolumes`, and `extraInitContainers` and `extraVolumes` of `optimizeWorkers` and `taskWorkers`) as Kubernetes writes them, and quote numbers: `"1"`, `500m`, `1Gi`, not `1`, `1000m` or `1024Mi`. KEDA rewrites other forms, and the next `helm upgrade` fails with a conflict.
 
 Lakekeeper can also run optimize in the catalog Pods (`LAKEKEEPER__TASK_OPTIMIZE_WORKERS`), but we do not recommend it: compaction needs a lot of memory and CPU, which the API then lacks.
 
@@ -108,16 +108,19 @@ taskWorkers:
 - `standing`: in worker Pods that always run (`standing.replicas`, default 1). No KEDA needed.
 - `keda`: in worker Pods that KEDA starts only when there is work (`keda.maxJobs`, default 2). Install KEDA first. KEDA reads the number of tasks from port 9000 of the catalog Pods.
 
-The catalog Pods then stop running these tasks and restart once. Each worker Pod has 1 CPU and 4 GiB memory and runs one task of each queue at a time. It opens up to 14 connections to Postgres. If a worker Pod runs out of memory, raise `resources.memory`. If tasks wait too long, raise `standing.replicas`, `keda.maxJobs` or `concurrencyPerQueue`.
+The catalog Pods then stop running these tasks and restart once. Worker Pods do not get the Pod labels, annotations and extra containers of the catalog: set the ones they need under `taskWorkers`, for example a workload identity label. With `keda`, the notes on NetworkPolicies and Helm 4 under Optimize Workers apply too. Each worker Pod has 1 CPU and 4 GiB memory and runs one task of each queue at a time. It opens up to 14 connections to Postgres. If a worker Pod runs out of memory, raise `resources.memory`. If tasks wait too long, raise `standing.replicas`, `keda.maxJobs` or `concurrencyPerQueue`.
 
-To give one queue its own Pods, for example with more memory, put it in a new group:
+To give each queue its own Pods, for example with more memory for orphan file removal, replace the shipped group with your own groups:
 
 ```yaml
 taskWorkers:
   groups:
-    snapshots-and-orphans:
+    snapshots-and-orphans: null
+    snapshots:
       mode: standing
       queues: [expire_snapshots]
+      resources: { cpu: "1", memory: 4Gi }
+      standing: { replicas: 1 }
     orphans:
       mode: standing
       queues: [remove_orphan_files]

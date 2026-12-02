@@ -1,4 +1,4 @@
-# expect: taskWorkers.groups.snapshots-and-orphans.resources.memory is "4GB"; it must be a whole number with an optional suffix
+# expect: taskWorkers.groups.snapshots-and-orphans.resources.memory is "4GB"; it must be a whole number above 0 with an optional suffix
 lakekeeper:
   edition: plus
   useLicenseSecret: false

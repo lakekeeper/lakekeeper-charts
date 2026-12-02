@@ -490,14 +490,17 @@ optimizeWorkers:
   # -- Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and
   # `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored.
   # Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value
-  # here wins. For what happens to a running task when a node is drained, see `drainTimeout`.
+  # here wins. For what happens to a running task when a node is drained, see `drainTimeout`. The worker Pods do not get
+  # `catalog.podAnnotations`.
   podAnnotations: {}
-  # -- Labels of the worker Pods.
+  # -- Labels of the worker Pods. The worker Pods do not get `catalog.podLabels`: add the labels they need here, for
+  # example for workload identity.
   podLabels: {}
   # -- (list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html>)
   # Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`,
   # Kubernetes 1.29 or later), for example a Vault agent. There is no key for regular extra
-  # containers: a container that keeps running keeps the Job from completing.
+  # containers: a container that keeps running keeps the Job from completing. The worker Pods do not get
+  # `catalog.extraContainers` or `catalog.extraInitContainers`.
   extraInitContainers: []
 
 # Task workers: run background tasks in their own worker Pods. By default, the catalog Pods run them. Use this if
@@ -515,7 +518,7 @@ taskWorkers:
   #                      `task_log_cleanup`. Lakekeeper Plus: `expire_snapshots`, `remove_orphan_files`.
   #                      A queue can be in only one group with `standing` or `keda`.
   # concurrencyPerQueue  How many tasks of each queue one worker Pod runs at a time. Default 1. Each task needs
-  #                      memory and up to 5 Postgres connections.
+  #                      memory and up to 5 Postgres connections, and each Pod 4 more connections.
   # resources            `cpu` and `memory` of each worker Pod.
   # keda.maxJobs         The most worker Pods at a time (`keda`).
   # standing.replicas    The number of worker Pods (`standing`).
@@ -552,12 +555,12 @@ taskWorkers:
     failedJobsHistoryLimit: 10
     # -- A worker Job stops after none of its queues had a task for this long (`LAKEKEEPER__TASK_IDLE_EXIT_AFTER`).
     idleExitAfter: 180s
-    # -- (string) A worker Job stops taking tasks this long after it started (`LAKEKEEPER__TASK_MAX_LIFETIME`).
-    # Empty (recommended): no limit.
-    maxLifetime: ~
+    # -- A worker Job stops taking tasks this long after it started (`LAKEKEEPER__TASK_MAX_LIFETIME`) and ends when
+    # its running tasks end. This way, busy Jobs also pick up a new chart version or configuration.
+    maxLifetime: 3600s
 
   # -- How long running tasks continue after SIGTERM (`LAKEKEEPER__TASK_DRAIN_TIMEOUT`). With `0s`, a running task
-  # stops at once, and Lakekeeper tries it again later.
+  # stops at once and may run again later.
   drainTimeout: 0s
   # -- Grace period of the worker Pods. Must be at least 30 seconds above `drainTimeout`.
   terminationGracePeriodSeconds: 60
@@ -585,14 +588,15 @@ taskWorkers:
   # -- Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and
   # `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored.
   # Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value
-  # here wins.
+  # here wins. The worker Pods do not get `catalog.podAnnotations`.
   podAnnotations: {}
-  # -- Labels of the worker Pods.
+  # -- Labels of the worker Pods. The worker Pods do not get `catalog.podLabels`: add the labels they need here, for
+  # example for workload identity.
   podLabels: {}
   # -- (list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html>)
   # Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`,
   # Kubernetes 1.29 or later). There is no key for regular extra containers: a container that keeps running keeps the
-  # Job from completing.
+  # Job from completing. The worker Pods do not get `catalog.extraContainers` or `catalog.extraInitContainers`.
   extraInitContainers: []
 
 serviceAccount:
