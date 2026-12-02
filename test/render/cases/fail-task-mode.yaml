@@ -1,0 +1,8 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.mode is "api"; it must be catalog, keda or standing.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: api

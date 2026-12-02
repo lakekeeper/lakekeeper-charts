@@ -1,0 +1,8 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.queues must list at least one task queue
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      queues: []

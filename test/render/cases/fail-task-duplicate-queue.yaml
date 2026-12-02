@@ -1,0 +1,13 @@
+# expect: taskWorkers.groups: remove_orphan_files is in the groups orphans and snapshots-and-orphans, which both run worker Pods. Remove it from the queues of one of them.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing
+    orphans:
+      mode: keda
+      queues: [remove_orphan_files]
+      resources: { cpu: "1", memory: 8Gi }
+      keda: { maxJobs: 1 }

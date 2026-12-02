@@ -1,5 +1,5 @@
-# `helm upgrade --reuse-values` from chart 0.14: the values have no mode and the class has no standing block. Renders
-# the same as keda-default.
+# `helm upgrade --reuse-values` from chart 0.14: the values have no mode, the class has no standing block, and there is
+# no taskWorkers (as in chart 0.15). Renders the same as keda-default.
 lakekeeper:
   edition: plus
   useLicenseSecret: false
@@ -10,3 +10,4 @@ optimizeWorkers:
     - name: small
       resources: { cpu: "2", memory: 8Gi }
       keda: { maxJobs: 2 }
+taskWorkers: null

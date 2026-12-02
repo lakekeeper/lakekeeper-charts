@@ -1,0 +1,8 @@
+# expect: taskWorkers.groups: the group name "Orphans" must start with a lower case letter
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    Orphans:
+      queues: [remove_orphan_files]

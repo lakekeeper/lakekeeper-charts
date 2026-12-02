@@ -89,6 +89,62 @@ With Helm 4 and `keda`, write CPU, memory and size values that reach the worker 
 
 Lakekeeper can also run optimize in the catalog Pods (`LAKEKEEPER__TASK_OPTIMIZE_WORKERS`), but we do not recommend it: compaction needs a lot of memory and CPU, which the API then lacks.
 
+## Task Workers
+
+By default, the catalog Pods run Lakekeeper's background tasks next to the API. Some tasks can need a lot of memory, for example snapshot expiration and orphan file removal of large tables in Lakekeeper Plus. If they make the catalog Pods run out of memory and restart, run them in their own worker Pods with `taskWorkers`. Most installations do not need this. Optimize has its own workers, see [Optimize Workers](#optimize-workers-lakekeeper-plus).
+
+The chart ships the group `snapshots-and-orphans`, with the queues `expire_snapshots` and `remove_orphan_files`. To move it to worker Pods, set its `mode`:
+
+```yaml
+lakekeeper:
+  edition: plus
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing # or keda
+```
+
+`mode` says where the tasks of a group run:
+
+- `catalog` (default): in the catalog Pods, as without `taskWorkers`. The chart creates nothing for the group.
+- `keda`: [KEDA](https://keda.sh/) starts worker Pods as Kubernetes Jobs only while tasks wait or run, at most `keda.maxJobs` (2) at the same time. A Pod stops when none of its queues had a task for 3 minutes (`taskWorkers.keda.idleExitAfter`). While a KEDA worker Pod runs, Karpenter and the cluster autoscaler keep its node, so for a group that has tasks all the time, `standing` fits better. Install KEDA in the cluster first.
+- `standing`: a Deployment keeps `standing.replicas` (1) worker Pods running all the time. No KEDA needed.
+
+With `keda` or `standing`, the chart sets the worker counts of the group's queues to 0 on the catalog Pods, so the catalog Pods restart once.
+
+With `keda`, KEDA reads the demand of each queue from port 9000 of the catalog Pods, through the Service `<fullname>-metrics`. If NetworkPolicies restrict traffic to the catalog Pods, allow the KEDA operator to reach this port. With Helm 4, write the values that reach the worker Jobs (`catalog.extraVolumes`, `taskWorkers.extraInitContainers`, `taskWorkers.extraVolumes`) as Kubernetes writes them, as described for optimize workers. The chart writes the `resources` of each group in this form for you.
+
+Standing workers restart with each new chart version and each change of the catalog configuration or the worker Pods, not when only `standing.replicas` changes. Switching the mode, removing the group (set it to `null`, for example `taskWorkers.groups.snapshots-and-orphans: null`) or uninstalling the chart deletes the group's ScaledJob or Deployment, and Kubernetes stops its running workers with it. Lakekeeper tries a task that stops this way again later.
+
+### Groups
+
+Each group gets one ScaledJob or Deployment, named `<fullname>-tasks-<group>`. Each worker Pod runs `concurrencyPerQueue` tasks (default 1) of each queue of its group at the same time. If one queue needs much more memory than the others, give it a group of its own, so that only its Pods are large, and remove it from the shipped group:
+
+```yaml
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: keda
+      queues: [expire_snapshots]
+    orphans:
+      mode: keda
+      queues: [remove_orphan_files]
+      resources: { cpu: "1", memory: 8Gi }
+      keda: { maxJobs: 1 }
+```
+
+Each queue can be in at most one group with `keda` or `standing`. The queues are `soft_deletion`, `tabular_purge` and `task_log_cleanup`, and with Lakekeeper Plus also `expire_snapshots` and `remove_orphan_files`. The chart refuses other names. A group name has lower case letters, digits and hyphens, and starts with a letter. `nodeSelector`, `tolerations` and `affinity` of a group replace the `taskWorkers.*` values for that group, and its `extraEnv` is added after `taskWorkers.extraEnv`.
+
+By default, each catalog Pod runs 2 tasks of each of these queues at the same time. The worker Pods of a group run `concurrencyPerQueue` tasks of each queue per Pod, in at most `keda.maxJobs` Pods or in `standing.replicas` Pods. If tasks wait too long after the move, raise one of these three settings.
+
+### Memory
+
+Each worker Pod needs memory for `concurrencyPerQueue` tasks of each queue of its group at the same time. Snapshot expiration and orphan file removal need more memory for tables with more files. The default of 4 GiB (`resources.memory`) is a starting point. If a worker Pod runs out of memory, Kubernetes stops it (`OOMKilled`), and the catalog Pods keep running. Then raise `resources.memory` of the group.
+
+### Database Connections
+
+Each worker Pod opens up to 3 read and 2 write connections to Postgres for each task it can run at the same time (`concurrencyPerQueue` times the number of queues of its group), and 2 more of each for itself. A Pod of `snapshots-and-orphans` opens up to 14 connections (8 read and 6 write). Make sure Postgres allows them for every worker Pod that can run at the same time (`keda.maxJobs` or `standing.replicas` of each group). With the defaults, that is 28 connections with `keda` and 14 with `standing`.
+
 {{ template "chart.requirementsSection" . }}
 
 {{ template "chart.valuesSection" . }}

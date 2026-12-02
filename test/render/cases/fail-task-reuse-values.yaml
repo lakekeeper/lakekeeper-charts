@@ -1,0 +1,14 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.mode is standing, but taskWorkers has no drainTimeout or keda settings: the values come from an older chart version
+# `helm upgrade --reuse-values` from chart 0.15, then the one setting of the README: the values have no taskWorkers
+# settings, and the group has only its mode.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  drainTimeout: null
+  keda: null
+  groups:
+    snapshots-and-orphans:
+      mode: standing
+      queues: null
+      resources: null

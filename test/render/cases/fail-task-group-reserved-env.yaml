@@ -1,0 +1,11 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.extraEnv: the chart sets LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS for task workers; remove it.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing
+      extraEnv:
+        - name: LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS
+          value: "2"

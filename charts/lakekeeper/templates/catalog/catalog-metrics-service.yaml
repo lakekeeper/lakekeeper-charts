@@ -1,11 +1,18 @@
+{{- $keda := false }}
 {{- if .Values.optimizeWorkers.enabled }}
 {{- include "lakekeeper.optimize.validate" . }}
-{{- if eq (include "lakekeeper.optimize.mode" .) "keda" }}
-# Only inside the cluster: KEDA reads the demand of each size class from the metrics port of the catalog Pods.
+{{- $keda = eq (include "lakekeeper.optimize.mode" .) "keda" }}
+{{- end }}
+{{- include "lakekeeper.taskWorkers.validate" . }}
+{{- range include "lakekeeper.taskWorkers.workerGroups" . | fromJsonArray }}
+{{- $keda = or $keda (eq (include "lakekeeper.taskWorkers.mode" .group) "keda") }}
+{{- end }}
+{{- if $keda }}
+# Only inside the cluster: KEDA reads the demand of the worker queues from the metrics port of the catalog Pods.
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "lakekeeper.optimize.metricsServiceName" . }}
+  name: {{ include "lakekeeper.workers.metricsServiceName" . }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "iceberg-catalog.labels" . | nindent 4 }}
@@ -20,5 +27,4 @@ spec:
   selector:
     {{- include "iceberg-catalog.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: catalog
-{{- end }}
 {{- end }}

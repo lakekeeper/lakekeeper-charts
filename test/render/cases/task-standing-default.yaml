@@ -1,0 +1,10 @@
+# The shipped group with `mode: standing`, the one setting an operator changes: a Deployment with Recreate and the
+# mode label in its selector, 1 worker of each of its queues and 0 of all others, 4 connections per pool, no idle exit
+# or max lifetime, no ScaledJob or metrics Service, and the catalog Pods with 0 workers of both queues.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing

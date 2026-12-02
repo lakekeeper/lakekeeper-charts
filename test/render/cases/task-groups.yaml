@@ -1,0 +1,37 @@
+# The queues split into two groups with different modes next to KEDA optimize workers, which share the metrics
+# Service. `orphans` runs 2 tasks per Pod (8 connections per pool), replaces nodeSelector and adds extraEnv after
+# taskWorkers.extraEnv. catalog.extraEnv already sets the orphan count to 0, so the catalog gets that name once. A
+# max lifetime reaches the KEDA Jobs.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+catalog:
+  extraEnv:
+    - name: LAKEKEEPER__TASK_REMOVE_ORPHAN_FILES_WORKERS
+      value: "0"
+optimizeWorkers:
+  enabled: true
+taskWorkers:
+  keda:
+    maxLifetime: 7200s
+  nodeSelector:
+    pool: shared
+  extraEnv:
+    - name: RUST_LOG
+      value: info
+  groups:
+    snapshots-and-orphans:
+      mode: keda
+      queues: [expire_snapshots]
+      resources: { cpu: 500m, memory: 2Gi }
+    orphans:
+      mode: standing
+      queues: [remove_orphan_files]
+      concurrencyPerQueue: 2
+      resources: { cpu: "2", memory: 16Gi }
+      standing: { replicas: 2 }
+      nodeSelector:
+        pool: large-memory
+      extraEnv:
+        - name: RUST_LOG
+          value: debug

@@ -1,0 +1,16 @@
+# expect: taskWorkers.groups.snapshots-and-orphans (mode keda) runs expire_snapshots tasks in the worker Pods: set LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS of the catalog
+# A count read from a ConfigMap can be above 0, and the chart leaves out its own 0 for a name catalog.extraEnv sets.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+catalog:
+  extraEnv:
+    - name: LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS
+      valueFrom:
+        configMapKeyRef:
+          name: lk-workers
+          key: expire
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: keda

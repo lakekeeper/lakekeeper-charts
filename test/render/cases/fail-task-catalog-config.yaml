@@ -1,0 +1,11 @@
+# expect: taskWorkers.groups.snapshots-and-orphans (mode standing) runs expire_snapshots tasks in the worker Pods: set LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS of the catalog
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+catalog:
+  config:
+    LAKEKEEPER__TASK_EXPIRE_SNAPSHOTS_WORKERS: "2"
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing
