@@ -10,10 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 ### Added
-* `taskWorkers`: run background task queues in their own worker Pods, so that tasks which need a lot of memory do not restart the catalog Pods. The chart ships the group `snapshots-and-orphans` (the Lakekeeper Plus queues `expire_snapshots` and `remove_orphan_files`, 1 CPU and 4 GiB per Pod) with `mode: catalog`: its tasks stay in the catalog Pods, and the rendered output does not change. With `mode: keda` (KEDA starts Jobs while tasks wait or run) or `mode: standing` (a Deployment, no KEDA needed), the chart runs the group's queues in worker Pods and sets their worker counts to 0 on the catalog Pods. Add groups to move other queues, or to give one queue its own Pod size. After `helm upgrade --reuse-values` from an older chart, the values have no `taskWorkers` settings: upgrade with `--reset-then-reuse-values` to use task workers. See [Task Workers](https://docs.lakekeeper.io/docs/latest/task-workers/).
+* `taskWorkers`: run background tasks, such as snapshot expiration and orphan file removal, in their own worker Pods, so that they do not make the catalog Pods restart. Set `taskWorkers.groups.snapshots-and-orphans.mode` to `standing` or `keda`. The default `catalog` changes nothing. After `helm upgrade --reuse-values` from an older chart, use `--reset-then-reuse-values` to turn task workers on.
 
 ### Fixed
-* `optimizeWorkers.enabled` refuses a `LAKEKEEPER__TASK_OPTIMIZE_WORKERS` entry in `catalog.extraEnv` that reads its value with `valueFrom`, as it refuses a value other than `0`: the catalog Pods could run optimize tasks next to the API.
+* `optimizeWorkers.enabled` also refuses a `LAKEKEEPER__TASK_OPTIMIZE_WORKERS` entry in `catalog.extraEnv` that uses `valueFrom`. Before, the catalog Pods could run optimize tasks next to the API.
 
 ## [0.15.0] - 2026-11-18
 
