@@ -1,4 +1,4 @@
-# expect: at most 57 are allowed, because KEDA adds 6 characters to name each Job. Use a shorter group name
+# expect: at most 57 are allowed in both modes, because KEDA adds 6 characters to name each Job. Use a shorter group name
 lakekeeper:
   edition: plus
   useLicenseSecret: false

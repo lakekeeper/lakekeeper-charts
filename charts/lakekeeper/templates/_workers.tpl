@@ -19,7 +19,8 @@ Empty when the quantity does not parse.
 {{- else if regexMatch `^[0-9]+(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$` (toString .) -}}
 {{- $number := regexFind `^[0-9]+` (toString .) -}}
 {{- $factors := dict "" 1 "Ki" 1024 "Mi" 1048576 "Gi" 1073741824 "Ti" 1099511627776 "Pi" 1125899906842624 "Ei" 1152921504606846976 "k" 1000 "M" 1000000 "G" 1000000000 "T" 1000000000000 "P" 1000000000000000 "E" 1000000000000000000 -}}
-{{- mul (int64 $number) (index $factors (trimPrefix $number (toString .))) -}}
+{{- /* `atoi` reads decimal; `int64` would read "010" as octal. */ -}}
+{{- mul (atoi $number) (index $factors (trimPrefix $number (toString .))) -}}
 {{- end -}}
 {{- end }}
 
@@ -72,7 +73,8 @@ when the duration does not parse: Lakekeeper reads a value without a unit as a n
 {{- if and .positive (regexMatch "^0+(s|ms)$" .value) }}
 {{- fail (printf "%s is %q; it must be greater than 0." .key .value) }}
 {{- end }}
-{{- hasSuffix "ms" .value | ternary (div (add (int64 (trimSuffix "ms" .value)) 999) 1000) (int64 (trimSuffix "s" .value)) -}}
+{{- /* `atoi` reads decimal; `int64` would read "0300" as octal. */ -}}
+{{- hasSuffix "ms" .value | ternary (div (add (atoi (trimSuffix "ms" .value)) 999) 1000) (atoi (trimSuffix "s" .value)) -}}
 {{- end }}
 
 {{/*
@@ -150,13 +152,14 @@ when some of its workers run as KEDA Jobs), "maxLifetimeOptional" (true when ked
 
 {{/*
 The worker count the catalog Pods get for a queue from catalog.config and catalog.extraEnv, "" when neither sets it,
-"valueFrom" when catalog.extraEnv reads it from a Secret or ConfigMap. Context: dict with "root" and "variable".
+"valueFrom" when catalog.extraEnv reads it from a Secret or ConfigMap, "empty" when catalog.extraEnv sets it to an
+empty value. Context: dict with "root" and "variable".
 */}}
 {{- define "lakekeeper.workers.catalogCount" -}}
 {{- $count := index .root.Values.catalog.config .variable | default "" }}
 {{- range .root.Values.catalog.extraEnv }}
 {{- if eq .name $.variable }}
-{{- $count = hasKey . "valueFrom" | ternary "valueFrom" (.value | default "") }}
+{{- $count = hasKey . "valueFrom" | ternary "valueFrom" (.value | default "empty") }}
 {{- end }}
 {{- end }}
 {{- toString $count -}}

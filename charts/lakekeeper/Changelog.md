@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 * `optimizeWorkers.enabled` also refuses a `LAKEKEEPER__TASK_OPTIMIZE_WORKERS` entry in `catalog.extraEnv` that uses `valueFrom`. Before, the catalog Pods could run optimize tasks next to the API.
+* `optimizeWorkers` reads a number with a leading zero as a decimal number, such as `drainTimeout: 0300s` or `memory: 016Gi`. Before, the chart read it as an octal number: it checked a shorter drain time and gave the workers less memory.
 
 ## [0.15.0] - 2026-11-18
 

@@ -140,7 +140,7 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- end }}
 {{- $jobName := include "lakekeeper.taskWorkers.name" (dict "root" $root "name" $name) }}
 {{- if gt (len $jobName) 57 }}
-{{- fail (printf "%s: the name %q of its ScaledJob or Deployment has %d characters; at most 57 are allowed, because KEDA adds 6 characters to name each Job. Use a shorter group name, fullnameOverride or release name." $path $jobName (len $jobName)) }}
+{{- fail (printf "%s: the name %q of its ScaledJob or Deployment has %d characters; at most 57 are allowed in both modes, because KEDA adds 6 characters to name each Job. Use a shorter group name, fullnameOverride or release name." $path $jobName (len $jobName)) }}
 {{- end }}
 {{- /* No leading zero: `int` reads "010" as octal. */}}
 {{- if not (regexMatch "^[1-9][0-9]*$" (include "lakekeeper.taskWorkers.concurrency" $group)) }}

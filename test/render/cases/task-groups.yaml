@@ -1,7 +1,7 @@
 # The queues split into two groups with different modes next to KEDA optimize workers, which share the metrics
 # Service. The KEDA group runs 2 tasks per Pod (targetValue 2, 8 read and 6 write connections). `orphans` runs 2
 # tasks per Pod (8 read and 6 write connections), replaces nodeSelector and adds extraEnv after taskWorkers.extraEnv. catalog.extraEnv already sets the orphan count to 0, so the catalog gets that name once. A
-# max lifetime reaches the KEDA Jobs.
+# max lifetime reaches the KEDA Jobs. A memory with a leading zero is decimal: 016Gi is 16Gi.
 lakekeeper:
   edition: plus
   useLicenseSecret: false
@@ -29,7 +29,7 @@ taskWorkers:
       mode: standing
       queues: [remove_orphan_files]
       concurrencyPerQueue: 2
-      resources: { cpu: "2", memory: 16Gi }
+      resources: { cpu: "2", memory: "016Gi" }
       standing: { replicas: 2 }
       nodeSelector:
         pool: large-memory
