@@ -177,7 +177,7 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- end }}
 {{- end }}
 {{- if $movedBy }}
-{{- include "lakekeeper.workers.validateSettings" (dict "root" $root "key" "taskWorkers" "noun" "task workers" "keda" $keda "maxLifetimeOptional" true "reservedEnv" "lakekeeper.workers.reservedEnv") }}
+{{- include "lakekeeper.workers.validateSettings" (dict "root" $root "key" "taskWorkers" "noun" "task workers" "keda" $keda "reservedEnv" "lakekeeper.workers.reservedEnv") }}
 {{- end }}
 {{- end }}
 

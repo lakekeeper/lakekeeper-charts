@@ -125,8 +125,8 @@ LAKEKEEPER__SERVE_HTTP_API {{ include "lakekeeper.workers.queueWorkerVariables" 
 {{/*
 Checks the settings every workers block has; fails the render with a message that names the setting. Context: dict
 with "root", "key" (the workers block, such as optimizeWorkers), "noun" (such as "optimize workers"), "keda" (true
-when some of its workers run as KEDA Jobs), "maxLifetimeOptional" (true when keda.maxLifetime may be empty) and
-"reservedEnv" (the helper that names the variables the chart sets for these workers).
+when some of its workers run as KEDA Jobs) and "reservedEnv" (the helper that names the variables the chart sets for
+these workers).
 */}}
 {{- define "lakekeeper.workers.validateSettings" -}}
 {{- $root := .root }}
@@ -138,9 +138,7 @@ when some of its workers run as KEDA Jobs), "maxLifetimeOptional" (true when ked
 {{- end }}
 {{- if .keda }}
 {{- $_ := include "lakekeeper.workers.seconds" (dict "key" (printf "%s.keda.idleExitAfter" .key) "value" (toString $c.keda.idleExitAfter) "positive" true) }}
-{{- if or $c.keda.maxLifetime (not .maxLifetimeOptional) }}
 {{- $_ := include "lakekeeper.workers.seconds" (dict "key" (printf "%s.keda.maxLifetime" .key) "value" (toString $c.keda.maxLifetime) "positive" true) }}
-{{- end }}
 {{- end }}
 {{- $reserved := include .reservedEnv $root | splitList " " }}
 {{- range $c.extraEnv }}
@@ -219,10 +217,8 @@ get), "reservedEnv" (the helper that names the variables the chart sets for thes
 {{- if .job }}
 - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
   value: {{ .values.keda.idleExitAfter | quote }}
-{{- with .values.keda.maxLifetime }}
 - name: LAKEKEEPER__TASK_MAX_LIFETIME
-  value: {{ . | quote }}
-{{- end }}
+  value: {{ .values.keda.maxLifetime | quote }}
 {{- end }}
 - name: LAKEKEEPER__TASK_DRAIN_TIMEOUT
   value: {{ .values.drainTimeout | quote }}
