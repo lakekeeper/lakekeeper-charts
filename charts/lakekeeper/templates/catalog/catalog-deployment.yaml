@@ -92,6 +92,9 @@ spec:
             {{- if .Values.optimizeWorkers.enabled }}
             {{- include "lakekeeper.optimize.sharedEnv" . | trim | nindent 12 }}
             {{- end }}
+            {{- with include "lakekeeper.taskWorkers.catalogEnv" . | trim }}
+            {{- . | nindent 12 }}
+            {{- end }}
           envFrom:
             {{- include "iceberg-catalog.envFrom" . | trim | nindent 12 }}
             {{- if .Values.catalog.extraEnvFrom -}}

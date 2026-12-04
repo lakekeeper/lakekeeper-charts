@@ -1,0 +1,10 @@
+# expect: taskWorkers.terminationGracePeriodSeconds is 240; with drainTimeout 0300s it must be at least 330
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  drainTimeout: "0300s"
+  terminationGracePeriodSeconds: 240
+  groups:
+    snapshots-and-orphans:
+      mode: standing

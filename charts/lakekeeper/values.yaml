@@ -139,7 +139,8 @@ catalog:
   podAnnotations: {}
 
   # -- (list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#envvar-v1-core">envvar-v1-core</a></html>)
-  # extra variables for the catalog Pods. Optimize worker Jobs get them too, see `optimizeWorkers.extraEnv`.
+  # extra variables for the catalog Pods. Optimize and task workers get them too, see `optimizeWorkers.extraEnv` and
+  # `taskWorkers.extraEnv`.
   extraEnv: []
 
   # -- (list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#envfromsource-v1-core">envfromsource-v1-core</a></html>)
@@ -489,14 +490,113 @@ optimizeWorkers:
   # -- Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and
   # `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored.
   # Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value
-  # here wins. For what happens to a running task when a node is drained, see `drainTimeout`.
+  # here wins. For what happens to a running task when a node is drained, see `drainTimeout`. The worker Pods do not get
+  # `catalog.podAnnotations`.
   podAnnotations: {}
-  # -- Labels of the worker Pods.
+  # -- Labels of the worker Pods. The worker Pods do not get `catalog.podLabels`: add the labels they need here, for
+  # example for workload identity.
   podLabels: {}
   # -- (list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html>)
   # Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`,
   # Kubernetes 1.29 or later), for example a Vault agent. There is no key for regular extra
-  # containers: a container that keeps running keeps the Job from completing.
+  # containers: a container that keeps running keeps the Job from completing. The worker Pods do not get
+  # `catalog.extraContainers` or `catalog.extraInitContainers`.
+  extraInitContainers: []
+
+# Task workers: run background tasks in their own worker Pods. By default, the catalog Pods run them. Use this if
+# tasks such as snapshot expiration or orphan file removal make the catalog Pods run out of memory. Optimize has its
+# own workers, see `optimizeWorkers`. See https://docs.lakekeeper.io/docs/latest/task-workers/
+taskWorkers:
+  # Settings of a group:
+  #
+  # mode                 Where the tasks run:
+  #                      `catalog` (default): in the catalog Pods. The chart ignores the other settings of the group.
+  #                      `standing`: in worker Pods that always run. No KEDA needed.
+  #                      `keda`: in worker Pods that KEDA starts only when there is work. Needs KEDA.
+  #                      With `standing` or `keda`, the catalog Pods stop running the group's queues.
+  # queues               The task queues of the group. All editions: `soft_deletion`, `tabular_purge`,
+  #                      `task_log_cleanup`. Lakekeeper Plus: `expire_snapshots`, `remove_orphan_files`.
+  #                      A queue can be in only one group with `standing` or `keda`.
+  # concurrencyPerQueue  How many tasks of each queue one worker Pod runs at a time. Default 1. Each task needs
+  #                      memory and up to 5 Postgres connections, and each Pod 4 more connections.
+  # resources            `cpu` and `memory` of each worker Pod.
+  # keda.maxJobs         The most worker Pods at a time (`keda`).
+  # standing.replicas    The number of worker Pods (`standing`).
+  # nodeSelector, tolerations, affinity, extraEnv
+  #                      For this group only. `extraEnv` is added to `taskWorkers.extraEnv`, the others replace the
+  #                      `taskWorkers` values.
+  #
+  # Group names have lower case letters, digits and hyphens.
+
+  # -- (object) Groups of task queues, by name. See [Task Workers](#task-workers).
+  groups:
+    # Snapshot expiration and orphan file removal (Lakekeeper Plus).
+    snapshots-and-orphans:
+      mode: catalog
+      queues:
+        - expire_snapshots
+        - remove_orphan_files
+      concurrencyPerQueue: 1
+      resources:
+        cpu: "1"
+        memory: 4Gi
+      keda:
+        maxJobs: 2
+      standing:
+        replicas: 1
+
+  # Settings of `mode: keda`, for all groups.
+  keda:
+    # -- How often KEDA asks the demand endpoint, in seconds.
+    pollingInterval: 15
+    # -- Number of finished Jobs KEDA keeps for each group.
+    successfulJobsHistoryLimit: 3
+    # -- Number of failed Jobs KEDA keeps for each group.
+    failedJobsHistoryLimit: 10
+    # -- A worker Job stops after none of its queues had a task for this long (`LAKEKEEPER__TASK_IDLE_EXIT_AFTER`).
+    idleExitAfter: 180s
+    # -- A worker Job stops taking tasks this long after it started (`LAKEKEEPER__TASK_MAX_LIFETIME`) and ends when
+    # its running tasks end. This way, busy Jobs also pick up a new chart version or configuration.
+    maxLifetime: 3600s
+
+  # -- How long running tasks continue after SIGTERM (`LAKEKEEPER__TASK_DRAIN_TIMEOUT`). With `0s`, a running task
+  # stops at once and may run again later.
+  drainTimeout: 0s
+  # -- Grace period of the worker Pods. Must be at least 30 seconds above `drainTimeout`.
+  terminationGracePeriodSeconds: 60
+
+  # -- Additional `env` of the workers. The workers also get `catalog.config` and `catalog.extraEnv`, except the names
+  # the chart sets only for workers (such as the task worker counts and the drain timeout). A name set more than once
+  # takes its last value: `catalog.extraEnv` overrides the chart, this overrides `catalog.extraEnv`, and the group's
+  # `extraEnv` overrides this.
+  extraEnv: []
+  # -- Additional `envFrom` of the workers and their `check-db` init container, after `catalog.extraEnvFrom`.
+  extraEnvFrom: []
+  # -- Additional volumes of the worker Pods, after `catalog.extraVolumes`.
+  extraVolumes: []
+  # -- Additional volume mounts of the worker container and its `check-db` init container, after
+  # `catalog.extraVolumeMounts`.
+  extraVolumeMounts: []
+  # -- Node selector of the worker Pods.
+  nodeSelector: {}
+  # -- Tolerations of the worker Pods.
+  tolerations: []
+  # -- Affinity of the worker Pods.
+  affinity: {}
+  # -- Priority class of the worker Pods.
+  priorityClassName: ~
+  # -- Annotations of the worker Pods. KEDA Job Pods always get `karpenter.sh/do-not-disrupt: "true"` and
+  # `cluster-autoscaler.kubernetes.io/safe-to-evict: "false"`; a value for these two keys here is ignored.
+  # Standing Pods get `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"`, so that they do not keep a node; a value
+  # here wins. The worker Pods do not get `catalog.podAnnotations`.
+  podAnnotations: {}
+  # -- Labels of the worker Pods. The worker Pods do not get `catalog.podLabels`: add the labels they need here, for
+  # example for workload identity.
+  podLabels: {}
+  # -- (list of <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">containers</a></html>)
+  # Extra init containers of the worker Pods, before `check-db`. Also takes native sidecars (`restartPolicy: Always`,
+  # Kubernetes 1.29 or later). There is no key for regular extra containers: a container that keeps running keeps the
+  # Job from completing. The worker Pods do not get `catalog.extraContainers` or `catalog.extraInitContainers`.
   extraInitContainers: []
 
 serviceAccount:

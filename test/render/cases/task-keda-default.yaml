@@ -1,0 +1,9 @@
+# The shipped group with `mode: keda`: a ScaledJob with one trigger per queue, all with targetValue 1, an idle exit
+# and the default max lifetime, the metrics Service, and the catalog Pods with 0 workers of both queues.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: keda

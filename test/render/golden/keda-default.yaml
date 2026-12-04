@@ -243,8 +243,8 @@ spec:
             emptyDir:
               sizeLimit: "8Gi"
 ---
-# Source: lakekeeper/templates/optimize/optimize-metrics-service.yaml
-# Only inside the cluster: KEDA reads the demand of each size class from the metrics port of the catalog Pods.
+# Source: lakekeeper/templates/catalog/catalog-metrics-service.yaml
+# Only inside the cluster: KEDA reads the demand of the worker queues from the metrics port of the catalog Pods.
 apiVersion: v1
 kind: Service
 metadata:

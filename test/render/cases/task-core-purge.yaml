@@ -1,0 +1,9 @@
+# Lakekeeper (core): a group of an OSS queue runs in worker Pods, and the shipped group of Plus queues stays in the
+# catalog Pods without an error.
+taskWorkers:
+  groups:
+    purge:
+      mode: standing
+      queues: [tabular_purge]
+      resources: { cpu: "1", memory: 1Gi }
+      standing: { replicas: 1 }

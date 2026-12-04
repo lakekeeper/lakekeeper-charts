@@ -1,0 +1,9 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.maxJobs is not a setting. The settings are mode, queues, concurrencyPerQueue, resources, keda, standing, nodeSelector, tolerations, affinity, extraEnv.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: keda
+      maxJobs: 4

@@ -1,0 +1,11 @@
+# expect: taskWorkers.extraEnv: the chart sets LAKEKEEPER__PG_READ_POOL_CONNECTIONS for task workers; remove it.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  extraEnv:
+    - name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS
+      value: "10"
+  groups:
+    snapshots-and-orphans:
+      mode: standing

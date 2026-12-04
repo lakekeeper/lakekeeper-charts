@@ -1,0 +1,10 @@
+# expect: optimizeWorkers.sizeClasses small: resources.memory is "0Gi"; it must be above 0
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+optimizeWorkers:
+  enabled: true
+  sizeClasses:
+    - name: small
+      resources: { cpu: "2", memory: 0Gi }
+      keda: { maxJobs: 2 }

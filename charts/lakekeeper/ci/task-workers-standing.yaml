@@ -1,0 +1,12 @@
+# Standing task workers of the shipped group must become Ready: `Recreate` makes `helm --wait` wait for them.
+helmWait: true
+lakekeeper:
+  edition: "plus"
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing
+      resources:
+        cpu: 500m
+        memory: 1Gi

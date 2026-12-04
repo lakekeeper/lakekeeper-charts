@@ -1,0 +1,13 @@
+# expect: taskWorkers.groups.orphans needs resources.cpu and resources.memory, such as {cpu: "1", memory: 4Gi}.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      queues: [expire_snapshots]
+    orphans:
+      mode: standing
+      queues: [remove_orphan_files]
+      resources: { cpu: "1" }
+      standing: { replicas: 1 }
