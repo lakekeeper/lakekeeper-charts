@@ -1,0 +1,58 @@
+{{- include "lakekeeper.taskWorkers.validate" . }}
+{{- $c := .Values.taskWorkers | default dict }}
+{{- range include "lakekeeper.taskWorkers.workerGroups" . | fromJsonArray }}
+{{- $name := .name }}
+{{- $group := .group }}
+{{- if eq (include "lakekeeper.taskWorkers.mode" $group) "keda" }}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: {{ include "lakekeeper.taskWorkers.name" (dict "root" $ "name" $name) }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "iceberg-catalog.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: task-worker
+    lakekeeper.io/task-group: {{ $name | quote }}
+spec:
+  pollingInterval: {{ $c.keda.pollingInterval }}
+  successfulJobsHistoryLimit: {{ $c.keda.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $c.keda.failedJobsHistoryLimit }}
+  minReplicaCount: 0
+  maxReplicaCount: {{ int $group.keda.maxJobs }}
+  # A `helm upgrade` that keeps the group leaves its running Jobs alone. Deleting the ScaledJob (group moved to another
+  # mode, renamed or removed, uninstall) deletes its Jobs, which stops their workers; their tasks run again later.
+  rollout:
+    strategy: gradual
+  # One trigger per queue, all with the same target. KEDA's default `multipleScalersCalculation: max` then starts as many
+  # Jobs as the queue with the most tasks needs, and each Job takes tasks of every queue of the group.
+  triggers:
+    {{- range $group.queues }}
+    - type: metrics-api
+      metadata:
+        url: {{ printf "http://%s.%s.svc.%s:9000/task-queue/%s/demand" (include "lakekeeper.workers.metricsServiceName" $) $.Release.Namespace $.Values.clusterDomain . | quote }}
+        format: json
+        valueLocation: demand
+        # Tasks of this queue per Job: each Job runs `concurrencyPerQueue` workers of every queue of the group.
+        targetValue: {{ include "lakekeeper.taskWorkers.concurrency" $group | quote }}
+        activationTargetValue: "0"
+    {{- end }}
+  jobTargetRef:
+    parallelism: 1
+    completions: 1
+    backoffLimit: 0
+    # On a node drain or preemption the worker stops and exits 0, which completes the Job; KEDA starts a new Job
+    # while tasks wait. If a disrupted Pod fails instead, this rule keeps the Job from failing: the Job starts a new
+    # Pod.
+    # `status` is explicit: KEDA writes the ScaledJob back with every field of this rule, and a value that
+    # differs from the chart's makes the next `helm upgrade` (server-side apply) fail with a conflict.
+    podFailurePolicy:
+      rules:
+        - action: Ignore
+          onPodConditions:
+            - type: DisruptionTarget
+              status: "True"
+    template:
+      {{- include "lakekeeper.taskWorkers.podTemplate" (dict "root" $ "name" $name "group" $group "job" true) | trim | nindent 6 }}
+{{- end }}
+{{- end }}

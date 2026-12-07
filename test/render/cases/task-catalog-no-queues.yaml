@@ -1,0 +1,8 @@
+# A group in mode catalog ignores its other settings: without queues it renders nothing and no error.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      queues: null

@@ -1,0 +1,10 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.keda.idleExitAfter is not a setting. The settings are maxJobs.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: keda
+      keda:
+        idleExitAfter: 60s

@@ -27,7 +27,7 @@ spec:
   triggers:
     - type: metrics-api
       metadata:
-        url: {{ printf "http://%s.%s.svc.%s:9000/task-queue/optimize/demand?class=%s" (include "lakekeeper.optimize.metricsServiceName" $) $.Release.Namespace $.Values.clusterDomain $name | quote }}
+        url: {{ printf "http://%s.%s.svc.%s:9000/task-queue/optimize/demand?class=%s" (include "lakekeeper.workers.metricsServiceName" $) $.Release.Namespace $.Values.clusterDomain $name | quote }}
         format: json
         valueLocation: demand
         # One task per Job: each Job runs one optimize worker.

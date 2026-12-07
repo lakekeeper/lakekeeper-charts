@@ -1,0 +1,8 @@
+# expect: taskWorkers.groups.heavy.queues: optimize cannot be in a group. Optimize workers need size classes and a spill disk: use optimizeWorkers.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    heavy:
+      queues: [optimize]

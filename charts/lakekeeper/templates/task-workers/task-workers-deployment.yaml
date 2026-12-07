@@ -1,0 +1,32 @@
+{{- include "lakekeeper.taskWorkers.validate" . }}
+{{- range include "lakekeeper.taskWorkers.workerGroups" . | fromJsonArray }}
+{{- $name := .name }}
+{{- $group := .group }}
+{{- if eq (include "lakekeeper.taskWorkers.mode" $group) "standing" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "lakekeeper.taskWorkers.name" (dict "root" $ "name" $name) }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "iceberg-catalog.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: task-worker
+    lakekeeper.io/task-group: {{ $name | quote }}
+spec:
+  replicas: {{ int $group.standing.replicas }}
+  # Only Recreate waits until the old Pods are gone: no second set of Pods and Postgres connections while the old
+  # workers drain. A running task stops once and runs again later; meanwhile tasks wait in the queue.
+  strategy:
+    type: Recreate
+  # A selector cannot change later: the mode label keeps Job Pods out of it.
+  selector:
+    matchLabels:
+      {{- include "iceberg-catalog.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: task-worker
+      lakekeeper.io/task-group: {{ $name | quote }}
+      lakekeeper.io/task-worker-mode: standing
+  template:
+    {{- include "lakekeeper.taskWorkers.podTemplate" (dict "root" $ "name" $name "group" $group "job" false) | trim | nindent 4 }}
+{{- end }}
+{{- end }}

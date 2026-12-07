@@ -1,0 +1,10 @@
+# expect: taskWorkers.keda.maxLifetime is ""; it must be a whole number of seconds or milliseconds with its unit
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  keda:
+    maxLifetime: ""
+  groups:
+    snapshots-and-orphans:
+      mode: keda

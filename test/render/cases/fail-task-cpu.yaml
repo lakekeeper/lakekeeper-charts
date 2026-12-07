@@ -1,0 +1,9 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.resources.cpu is "1.5"; it must be a whole number of CPUs
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing
+      resources: { cpu: "1.5" }

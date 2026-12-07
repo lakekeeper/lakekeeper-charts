@@ -64,7 +64,7 @@ jobs:
             --set-string secretBackend.kv2.secretMount="$secret_mount" \
             | grep -F "LAKEKEEPER__KV2__SECRET_MOUNT: \"$encoded_secret_mount\""
 
-      - name: Test KEDA optimize worker rendering
+      - name: Test KEDA worker rendering
         if: steps.chart-files-changed.outputs.changed == 'true'
         run: |
           helm dependency build charts/lakekeeper

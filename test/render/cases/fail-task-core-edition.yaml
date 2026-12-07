@@ -1,0 +1,5 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.queues: expire_snapshots is a task queue of Lakekeeper Plus. Set lakekeeper.edition to plus, or set taskWorkers.groups.snapshots-and-orphans.mode to catalog.
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing

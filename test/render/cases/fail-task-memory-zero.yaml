@@ -1,0 +1,9 @@
+# expect: taskWorkers.groups.snapshots-and-orphans.resources.memory is "0Gi"; it must be a whole number above 0
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing
+      resources: { memory: 0Gi }

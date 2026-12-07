@@ -1,0 +1,12 @@
+# expect: taskWorkers.groups.snapshots-and-orphans (mode standing) runs remove_orphan_files tasks in the worker Pods: set LAKEKEEPER__TASK_REMOVE_ORPHAN_FILES_WORKERS of the catalog
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+catalog:
+  extraEnv:
+    - name: LAKEKEEPER__TASK_REMOVE_ORPHAN_FILES_WORKERS
+      value: ""
+taskWorkers:
+  groups:
+    snapshots-and-orphans:
+      mode: standing
