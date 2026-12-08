@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 ### Added
+
+### Fixed
+
+## [0.16.0] - 2026-12-08
+
+### Changed
+* Update OPA to v1.23.0, the OpenFGA Chart to v0.4.3 (OpenFGA v1.23.0) and the Postgres Chart to v1.6.10 (Postgres 19.0).
+  * ⚠️ Major Postgres version bump (18 -> 19). There is **no automatic data migration**: PostgreSQL 19 does not start on a data directory created by PostgreSQL 18 without a manual `pg_upgrade`. To keep PostgreSQL 18, set `postgresql.image.tag: "18.7"`. The embedded Postgres is intended for testing only — use an external Postgres for production.
+
+### Added
 * `taskWorkers`: run background tasks, such as snapshot expiration and orphan file removal, in their own worker Pods, so that they do not make the catalog Pods restart. Set `taskWorkers.groups.snapshots-and-orphans.mode` to `standing` or `keda`. The default `catalog` changes nothing. After `helm upgrade --reuse-values` from an older chart, use `--reset-then-reuse-values` to turn task workers on.
 
 ### Fixed
