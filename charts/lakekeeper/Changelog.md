@@ -20,11 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   * ⚠️ Major Postgres version bump (18 -> 19). There is **no automatic data migration**: PostgreSQL 19 does not start on a data directory created by PostgreSQL 18 without a manual `pg_upgrade`. To keep PostgreSQL 18, set `postgresql.image.tag: "18.7"`. The embedded Postgres is intended for testing only — use an external Postgres for production.
 
 ### Added
-* `taskWorkers`: run background tasks, such as snapshot expiration and orphan file removal, in their own worker Pods, so that they do not make the catalog Pods restart. Set `taskWorkers.groups.snapshots-and-orphans.mode` to `standing` or `keda`. The default `catalog` changes nothing. After `helm upgrade --reuse-values` from an older chart, use `--reset-then-reuse-values` to turn task workers on.
+* `taskWorkers`: run background tasks, such as snapshot expiration and orphan file removal, in their own worker Pods with their own CPU and memory, so that the catalog Pods are sized for the API alone. Set `taskWorkers.groups.snapshots-and-orphans.mode` to `standing` (always running) or `keda` (started when tasks wait). The default `catalog` changes nothing. After `helm upgrade --reuse-values` from an older chart, use `--reset-then-reuse-values` to turn task workers on.
 
 ### Fixed
 * `optimizeWorkers.enabled` also refuses a `LAKEKEEPER__TASK_OPTIMIZE_WORKERS` entry in `catalog.extraEnv` that uses `valueFrom`. Before, the catalog Pods could run optimize tasks next to the API.
 * `optimizeWorkers` reads a number with a leading zero as a decimal number, such as `drainTimeout: 0300s` or `memory: 016Gi`. Before, the chart read it as an octal number: it checked a shorter drain time and gave the workers less memory.
+* `optimizeWorkers.sizeClasses` refuses a `resources.memory` of 0. Before, the chart rendered it as `0Ei`.
 
 ## [0.15.0] - 2026-11-18
 
