@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+* By default, the catalog, db-migration and worker Pods use the `RuntimeDefault` seccomp profile, and their Lakekeeper containers and the OPA sidecar run with `allowPrivilegeEscalation: false`, `runAsNonRoot: true` and `capabilities.drop: [ALL]`. To turn off one of these settings in `catalog.podSecurityContext` or `catalog.containerSecurityContext`, set it to `null` in your values, for example `catalog.containerSecurityContext.runAsNonRoot: null`.
 
 ### Added
 
