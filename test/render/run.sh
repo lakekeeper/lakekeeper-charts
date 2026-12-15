@@ -56,4 +56,15 @@ if grep -qE '^kind: ScaledJob|optimize-worker|task-worker|OPTIMIZE__|LAKEKEEPER_
 else
   echo "ok   workers-off"
 fi
+# `helm upgrade --reuse-values` from chart 0.16 keeps values without the probe type and paths: they fall back to the
+# defaults instead of rendering an empty probe. --set x=null drops the key, like the values of the older release.
+out=$(helm template lk "$CHART" -n lk --set lakekeeper.edition=plus --set lakekeeper.useLicenseSecret=false \
+  --set taskWorkers.groups.snapshots-and-orphans.mode=standing \
+  --set catalog.livenessProbe.type=null --set catalog.livenessProbe.path=null --set catalog.readinessProbe.path=null)
+if ! grep -q 'tcpSocket:' <<<"$out" || grep -qE '^ +path: *$' <<<"$out"; then
+  echo "FAIL probe-fallbacks: values without catalog.livenessProbe.type and the probe paths must render tcpSocket and /health"
+  failed=1
+else
+  echo "ok   probe-fallbacks"
+fi
 exit $failed

@@ -1,8 +1,12 @@
 # Standing workers of the default class: a Deployment with Recreate, the mode label in its selector, no idle exit or
-# max lifetime, a readiness probe, safe-to-evict "true", and no ScaledJob or metrics Service.
+# max lifetime, a readiness probe on `catalog.readinessProbe.path` (no liveness probe), safe-to-evict "true", and no
+# ScaledJob or metrics Service.
 lakekeeper:
   edition: plus
   useLicenseSecret: false
+catalog:
+  readinessProbe:
+    path: /health/ready
 optimizeWorkers:
   enabled: true
   mode: standing

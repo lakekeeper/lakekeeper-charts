@@ -181,6 +181,16 @@ catalog:
   livenessProbe:
     # -- if the liveness probes of the catalog Pods are enabled
     enabled: true
+    # -- (string) how the liveness probe tests the catalog container: `tcpSocket` opens a TCP
+    # connection to port 8181, `httpGet` requests `path`.
+    # A `tcpSocket` probe succeeds while the database, the secret store or the authorizer is down,
+    # so an outage makes the Pod unready through the readiness probe instead of restarting it.
+    # Use `httpGet` with `path: /health/live` once the Lakekeeper image provides that endpoint.
+    # Unset, for example after `helm upgrade --reuse-values` with an older chart, means `tcpSocket`.
+    type: tcpSocket
+    # -- (string) the HTTP path of the liveness probe, used with `type: httpGet`.
+    # Unset means `/health`.
+    path: /health
     initialDelaySeconds: 1
     periodSeconds: 5
     timeoutSeconds: 5
@@ -190,6 +200,11 @@ catalog:
   readinessProbe:
     # -- if the readiness probes of the catalog Pods are enabled
     enabled: true
+    # -- (string) the HTTP path of the readiness probe, also used by the worker Pods.
+    # `/health` is available in every image and fails while a dependency is down.
+    # Use `/health/ready` once the Lakekeeper image provides that endpoint.
+    # Unset, for example after `helm upgrade --reuse-values` with an older chart, means `/health`.
+    path: /health
     initialDelaySeconds: 1
     periodSeconds: 5
     timeoutSeconds: 5
