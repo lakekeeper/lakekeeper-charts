@@ -47,6 +47,9 @@ spec:
       restartPolicy: Always
       terminationGracePeriodSeconds: 60
       serviceAccountName: lk-lakekeeper
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: check-db
           image: quay.io/lakekeeper/catalog:<tag>
@@ -54,6 +57,11 @@ spec:
           securityContext:
             runAsUser: 65532
             runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
           resources:
             limits:
               cpu: "1"
@@ -123,6 +131,11 @@ spec:
           securityContext:
             runAsUser: 65532
             runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
           env:
             - name: LAKEKEEPER__PG_HOST_W
               value: lk-lakekeeper-pg
@@ -234,6 +247,9 @@ spec:
       restartPolicy: Always
       terminationGracePeriodSeconds: 60
       serviceAccountName: lk-lakekeeper
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: check-db
           image: quay.io/lakekeeper/catalog:<tag>
@@ -241,6 +257,11 @@ spec:
           securityContext:
             runAsUser: 65532
             runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
           resources:
             {}
           envFrom:
@@ -287,6 +308,11 @@ spec:
           securityContext:
             runAsUser: 65532
             runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
           env:
             - name: LAKEKEEPER__PG_HOST_W
               value: lk-lakekeeper-pg

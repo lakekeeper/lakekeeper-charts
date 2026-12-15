@@ -206,7 +206,7 @@ taskWorkers:
 | catalog.autoscaling.metrics | list | `[]` | metrics for the HorizontalPodAutoscaler |
 | catalog.command | list | `[]` | Overwrite the command of the catalog container. If not set, the default entrypoint of the image is used |
 | catalog.config | object | `{}` | Configuration options for the catalog. Please check the documentation for the available options. https://docs.lakekeeper.io/docs/nightly/configuration/ Configuration items are mounted as environment variables. |
-| catalog.containerSecurityContext | <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#podsecuritycontext-v1-core">podsecuritycontext-v1-core</a></html> | `{}` |  security context for the catalog container. `runAsUser` is ignored, please set with `catalog.image.uid`, `runAsGroup` is ignored, please set with `catalog.image.gid` |
+| catalog.containerSecurityContext | <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#securitycontext-v1-core">securitycontext-v1-core</a></html> | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true}` |  security context for the catalog, db-migration and worker containers and their `check-db` init containers. Your values are merged with these defaults. To remove a default, set it to `null`, for example `runAsNonRoot: null`. `runAsUser` is ignored, please set with `catalog.image.uid`, `runAsGroup` is ignored, please set with `catalog.image.gid` |
 | catalog.dbMigrations.annotations | object | `{}` | Annotations for the migration job |
 | catalog.dbMigrations.enabled | bool | `true` | if the db-migrations Job is created. if `false`, you will need to ensure `lakekeeper migrate` runs before the catalog pods start. |
 | catalog.dbMigrations.extraInitContainers | <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#container-v1-core">container</a></html> | `[]` |  extra init-containers for the migration Pod |
@@ -249,7 +249,7 @@ taskWorkers:
 | catalog.podDisruptionBudget.maxUnavailable | string | `""` | the maximum unavailable pods/percentage for the catalog |
 | catalog.podDisruptionBudget.minAvailable | string | `""` | the minimum available pods/percentage for the catalog |
 | catalog.podLabels | object | `{}` | Pod labels for the catalog Deployment |
-| catalog.podSecurityContext | <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#podsecuritycontext-v1-core">podsecuritycontext-v1-core</a></html> | `{}` |  security context for the catalog Pods. `runAsUser` and `runAsGroup` are ignored for the catalog container, please set with `catalog.image.uid` and `catalog.image.gid` |
+| catalog.podSecurityContext | <html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#podsecuritycontext-v1-core">podsecuritycontext-v1-core</a></html> | `{"seccompProfile":{"type":"RuntimeDefault"}}` |  security context for the catalog, db-migration and worker Pods. Your values are merged with these defaults. To remove a default, set it to `null`, for example `seccompProfile: null`. `runAsUser` and `runAsGroup` are ignored for the catalog container, please set with `catalog.image.uid` and `catalog.image.gid` |
 | catalog.priorityClassName | string | `nil` | Kubernetes priority class for scheduling |
 | catalog.prometheus.port | int | `9000` |  |
 | catalog.prometheus.setScrapeAnnotations | bool | `false` | Adds the prometheus.io/port and prometheus.io/scrape annotations to the catalog Pods. |

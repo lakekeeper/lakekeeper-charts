@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+* By default, the catalog, db-migration and worker Pods use the `RuntimeDefault` seccomp profile, and their Lakekeeper containers and the OPA sidecar run with `allowPrivilegeEscalation: false`, `runAsNonRoot: true` and `capabilities.drop: [ALL]`. To turn off one of these settings in `catalog.podSecurityContext` or `catalog.containerSecurityContext`, set it to `null` in your values, for example `catalog.containerSecurityContext.runAsNonRoot: null`. After `helm upgrade --reuse-values` from an older chart, use `--reset-then-reuse-values` to get these defaults.
 
 ### Added
 * `catalog.livenessProbe.type` (`tcpSocket` or `httpGet`), `catalog.livenessProbe.path` and `catalog.readinessProbe.path` choose what the catalog and worker probes call. Set them to `/health/live` and `/health/ready` once the Lakekeeper image provides those endpoints ([lakekeeper#2394](https://github.com/lakekeeper/lakekeeper/issues/2394)). Task and optimize worker Pods use `catalog.readinessProbe.path` for their readiness probe. Values that an older release does not have (for example after `helm upgrade --reuse-values`) fall back to `tcpSocket` for the liveness type and `/health` for the paths.

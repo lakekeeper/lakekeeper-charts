@@ -167,6 +167,11 @@ spec:
             runAsUser: {{ .Values.OPABridge.image.uid }}
             runAsGroup: {{ .Values.OPABridge.image.gid }}
             readOnlyRootFilesystem: false
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: TRINO_ALLOW_UNMANAGED_CATALOGS
               value: {{ .Values.OPABridge.allowUnmanagedCatalogs | quote }}

@@ -12,4 +12,4 @@ catalog:
     readOnlyRootFilesystem: true
     capabilities:
       drop:
-        - all
+        - ALL

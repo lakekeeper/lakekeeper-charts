@@ -74,6 +74,9 @@ spec:
           workload: compaction
         priorityClassName: "batch-low"
         serviceAccountName: lk-lakekeeper
+        securityContext:
+          seccompProfile:
+            type: RuntimeDefault
         initContainers:
           - name: check-db
             image: quay.io/vakamo/lakekeeper-plus:<tag>
@@ -81,6 +84,11 @@ spec:
             securityContext:
               runAsUser: 65532
               runAsGroup: 65534
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              runAsNonRoot: true
             resources:
               limits:
                 cpu: "1"
@@ -158,6 +166,11 @@ spec:
             securityContext:
               runAsUser: 65532
               runAsGroup: 65534
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              runAsNonRoot: true
             env:
               - name: LAKEKEEPER__PG_PASSWORD
                 valueFrom:
@@ -311,6 +324,9 @@ spec:
           workload: compaction
         priorityClassName: "batch-low"
         serviceAccountName: lk-lakekeeper
+        securityContext:
+          seccompProfile:
+            type: RuntimeDefault
         initContainers:
           - name: check-db
             image: quay.io/vakamo/lakekeeper-plus:<tag>
@@ -318,6 +334,11 @@ spec:
             securityContext:
               runAsUser: 65532
               runAsGroup: 65534
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              runAsNonRoot: true
             resources:
               limits:
                 cpu: "4"
@@ -393,6 +414,11 @@ spec:
             securityContext:
               runAsUser: 65532
               runAsGroup: 65534
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              runAsNonRoot: true
             env:
               - name: LAKEKEEPER__PG_PASSWORD
                 valueFrom:
@@ -548,6 +574,9 @@ spec:
             operator: Exists
         priorityClassName: "batch-low"
         serviceAccountName: lk-lakekeeper
+        securityContext:
+          seccompProfile:
+            type: RuntimeDefault
         initContainers:
           - name: check-db
             image: quay.io/vakamo/lakekeeper-plus:<tag>
@@ -555,6 +584,11 @@ spec:
             securityContext:
               runAsUser: 65532
               runAsGroup: 65534
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              runAsNonRoot: true
             resources:
               limits:
                 cpu: "16"
@@ -630,6 +664,11 @@ spec:
             securityContext:
               runAsUser: 65532
               runAsGroup: 65534
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              runAsNonRoot: true
             env:
               - name: LAKEKEEPER__PG_PASSWORD
                 valueFrom:
@@ -776,6 +815,9 @@ spec:
       restartPolicy: Always
       terminationGracePeriodSeconds: 60
       serviceAccountName: lk-lakekeeper
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: check-db
           image: quay.io/vakamo/lakekeeper-plus:<tag>
@@ -783,6 +825,11 @@ spec:
           securityContext:
             runAsUser: 65532
             runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
           resources:
             {}
           envFrom:
@@ -819,6 +866,11 @@ spec:
           securityContext:
             runAsUser: 65532
             runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
           env:
             - name: LAKEKEEPER__PG_PASSWORD
               valueFrom:

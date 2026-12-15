@@ -13,6 +13,11 @@ spec:
   containers:
     - name: base
       image: curlimages/curl:latest
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
       command: ['sh', "-c"]
       args:
         - |
