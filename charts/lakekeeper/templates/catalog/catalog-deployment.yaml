@@ -136,7 +136,7 @@ spec:
             {{- /* A restart cannot fix an unhealthy dependency, so a TCP connection is enough. */}}
             {{- if eq $livenessType "httpGet" }}
             httpGet:
-              path: {{ $livenessPath }}
+              path: {{ $livenessPath | quote }}
               port: 8181
             {{- else }}
             tcpSocket:
@@ -150,7 +150,7 @@ spec:
             failureThreshold: {{ .Values.catalog.readinessProbe.failureThreshold }}
             timeoutSeconds: {{ .Values.catalog.readinessProbe.timeoutSeconds }}
             httpGet:
-              path: {{ $readinessPath }}
+              path: {{ $readinessPath | quote }}
               port: 8181
           {{- end }}
           resources:

@@ -212,7 +212,7 @@ spec:
               protocol: TCP
           readinessProbe:
             httpGet:
-              path: /health/ready
+              path: "/health/ready"
               port: 8181
             periodSeconds: 10
             timeoutSeconds: 5
@@ -397,7 +397,7 @@ spec:
             failureThreshold: 5
             timeoutSeconds: 5
             httpGet:
-              path: /health/ready
+              path: "/health/ready"
               port: 8181
           resources:
             {}

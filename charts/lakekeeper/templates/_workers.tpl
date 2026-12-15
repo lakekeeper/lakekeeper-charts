@@ -356,7 +356,7 @@ spec:
       {{- /* A path the release does not have (helm upgrade --reuse-values) falls back to /health. */}}
       readinessProbe:
         httpGet:
-          path: {{ $root.Values.catalog.readinessProbe.path | default "/health" }}
+          path: {{ $root.Values.catalog.readinessProbe.path | default "/health" | quote }}
           port: 8181
         periodSeconds: 10
         timeoutSeconds: 5
