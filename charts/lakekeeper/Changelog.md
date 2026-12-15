@@ -10,8 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 ### Added
+* `catalog.livenessProbe.type` (`tcpSocket` or `httpGet`), `catalog.livenessProbe.path` and `catalog.readinessProbe.path` choose what the catalog and worker probes call. Set them to `/health/live` and `/health/ready` once the Lakekeeper image provides those endpoints ([lakekeeper#2394](https://github.com/lakekeeper/lakekeeper/issues/2394)). Task and optimize worker Pods use `catalog.readinessProbe.path` for their readiness probe. Values that an older release does not have (for example after `helm upgrade --reuse-values`) fall back to `tcpSocket` for the liveness type and `/health` for the paths.
 
 ### Fixed
+* Catalog Pods no longer restart during a database outage ([#170](https://github.com/lakekeeper/lakekeeper-charts/issues/170)). The default liveness probe (`catalog.livenessProbe.type: tcpSocket`) only checks that the process accepts TCP connections on port 8181 instead of calling `/health`, which fails while any dependency is down. The readiness probe still calls `/health`, so the Pod stays unready until its dependencies recover.
 
 ## [0.16.0] - 2026-12-08
 

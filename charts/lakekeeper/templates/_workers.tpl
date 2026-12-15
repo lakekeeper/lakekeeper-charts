@@ -352,10 +352,11 @@ spec:
           containerPort: 9000
           protocol: TCP
       {{- if not .job }}
-      {{- /* /health checks Postgres, secrets and auth, not the task workers: a liveness probe would not help. */}}
+      {{- /* The readiness path checks Postgres, secrets and auth, not the task workers: a liveness probe would not help. */}}
+      {{- /* A path the release does not have (helm upgrade --reuse-values) falls back to /health. */}}
       readinessProbe:
         httpGet:
-          path: /health
+          path: {{ $root.Values.catalog.readinessProbe.path | default "/health" }}
           port: 8181
         periodSeconds: 10
         timeoutSeconds: 5

@@ -239,8 +239,10 @@ taskWorkers:
 | catalog.livenessProbe.enabled | bool | `true` | if the liveness probes of the catalog Pods are enabled |
 | catalog.livenessProbe.failureThreshold | int | `5` |  |
 | catalog.livenessProbe.initialDelaySeconds | int | `1` |  |
+| catalog.livenessProbe.path | string | `"/health"` | the HTTP path of the liveness probe, used with `type: httpGet`. Unset means `/health`. |
 | catalog.livenessProbe.periodSeconds | int | `5` |  |
 | catalog.livenessProbe.timeoutSeconds | int | `5` |  |
+| catalog.livenessProbe.type | string | `"tcpSocket"` | how the liveness probe tests the catalog container: `tcpSocket` opens a TCP connection to port 8181, `httpGet` requests `path`. A `tcpSocket` probe succeeds while the database, the secret store or the authorizer is down, so an outage makes the Pod unready through the readiness probe instead of restarting it. Use `httpGet` with `path: /health/live` once the Lakekeeper image provides that endpoint. Unset, for example after `helm upgrade --reuse-values` with an older chart, means `tcpSocket`. |
 | catalog.nodeSelector | <html><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector"> | `{}` |  node selector configs for the catalog Pods |
 | catalog.podAnnotations | object | `{}` | Pod annotations for the catalog Deployment |
 | catalog.podDisruptionBudget.enabled | bool | `false` | if a PodDisruptionBudget resource is created for the catalog |
@@ -254,6 +256,7 @@ taskWorkers:
 | catalog.readinessProbe.enabled | bool | `true` | if the readiness probes of the catalog Pods are enabled |
 | catalog.readinessProbe.failureThreshold | int | `5` |  |
 | catalog.readinessProbe.initialDelaySeconds | int | `1` |  |
+| catalog.readinessProbe.path | string | `"/health"` | the HTTP path of the readiness probe, also used by the worker Pods. `/health` is available in every image and fails while a dependency is down. Use `/health/ready` once the Lakekeeper image provides that endpoint. Unset, for example after `helm upgrade --reuse-values` with an older chart, means `/health`. |
 | catalog.readinessProbe.periodSeconds | int | `5` |  |
 | catalog.readinessProbe.timeoutSeconds | int | `5` |  |
 | catalog.replicas | int | `1` | Number of replicas to deploy. Replicas are stateless. |
