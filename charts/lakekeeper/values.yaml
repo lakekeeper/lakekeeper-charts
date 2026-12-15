@@ -100,28 +100,33 @@ catalog:
   topologySpreadConstraints: []
 
   # -- (<html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#podsecuritycontext-v1-core">podsecuritycontext-v1-core</a></html>)
-  # security context for the catalog Pods.
+  # security context for the catalog, db-migration and worker Pods.
+  # Your values are merged with these defaults. To remove a default, set it to `null`, for example `seccompProfile: null`.
   # `runAsUser` and `runAsGroup` are ignored for the catalog container, please set with `catalog.image.uid` and `catalog.image.gid`
   podSecurityContext:
-    {}
+    seccompProfile:
+      type: RuntimeDefault
     # # ---- EXAMPLE ----
+    # # Uses the seccomp profile `profiles/lakekeeper.json` of the nodes:
     # podSecurityContext:
-    #   runAsNonRoot: true
     #   seccompProfile:
-    #     type: RuntimeDefault
+    #     type: Localhost
+    #     localhostProfile: profiles/lakekeeper.json
 
-  # -- (<html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#podsecuritycontext-v1-core">podsecuritycontext-v1-core</a></html>)
-  # security context for the catalog container.
+  # -- (<html><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#securitycontext-v1-core">securitycontext-v1-core</a></html>)
+  # security context for the catalog, db-migration and worker containers and their `check-db` init containers.
+  # Your values are merged with these defaults. To remove a default, set it to `null`, for example `runAsNonRoot: null`.
   # `runAsUser` is ignored, please set with `catalog.image.uid`, `runAsGroup` is ignored, please set with `catalog.image.gid`
   containerSecurityContext:
-    {}
+    allowPrivilegeEscalation: false
+    runAsNonRoot: true
+    capabilities:
+      drop:
+        - ALL
     # # ---- EXAMPLE ----
-    # containerSecurityContext
-    #   allowPrivilegeEscalation: false
+    # # Adds a read-only root file system to the defaults above:
+    # containerSecurityContext:
     #   readOnlyRootFilesystem: true
-    #   capabilities:
-    #     drop:
-    #       - all
 
   # -- Labels for the catalog Deployment
   labels: {}
