@@ -1,0 +1,4 @@
+# expect: catalog.readinessProbe.path must start with `/`.
+catalog:
+  readinessProbe:
+    path: health/ready

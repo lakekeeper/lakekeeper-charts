@@ -1,0 +1,4 @@
+# expect: catalog.livenessProbe.type must be one of `tcpSocket` or `httpGet`.
+catalog:
+  livenessProbe:
+    type: exec

@@ -1,0 +1,5 @@
+# expect: catalog.livenessProbe.path must start with `/`.
+catalog:
+  livenessProbe:
+    type: httpGet
+    path: health/live
