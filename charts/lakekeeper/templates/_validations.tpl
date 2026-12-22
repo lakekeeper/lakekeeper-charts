@@ -4,6 +4,7 @@
 {{- end }}
 
 {{- define "iceberg-catalog.validate.kv2" -}}
+{{- $root := . -}}
 {{- $kv2 := .Values.secretBackend.kv2 -}}
 {{- $method := include "iceberg-catalog.kv2.authMethod" . -}}
 {{- if not (or (eq $method "userpass") (eq $method "approle")) -}}
@@ -13,16 +14,16 @@
 {{- if or $kv2.user $kv2.password $kv2.userSecret $kv2.passwordSecret -}}
 {{- required "secretBackend.kv2.user, password, userSecret and passwordSecret cannot be set when authMethod is approle" nil -}}
 {{- end -}}
-{{- if and (empty $kv2.roleId) (empty $kv2.roleIdSecret) -}}
+{{- if and (empty $kv2.roleId) (empty $kv2.roleIdSecret) (empty (include "iceberg-catalog.kv2.catalogEnvSet" (dict "root" $root "name" "LAKEKEEPER__KV2__ROLE_ID"))) -}}
 {{- required "secretBackend.kv2.roleId or secretBackend.kv2.roleIdSecret is required when authMethod is approle" nil -}}
 {{- end -}}
-{{- if and (empty $kv2.secretId) (empty $kv2.secretIdSecret) -}}
+{{- if and (empty $kv2.secretId) (empty $kv2.secretIdSecret) (empty (include "iceberg-catalog.kv2.catalogEnvSet" (dict "root" $root "name" "LAKEKEEPER__KV2__SECRET_ID"))) -}}
 {{- required "secretBackend.kv2.secretId or secretBackend.kv2.secretIdSecret is required when authMethod is approle" nil -}}
 {{- end -}}
-{{- if and $kv2.roleIdSecret (empty $kv2.roleIdSecretKey) -}}
+{{- if and $kv2.roleIdSecret (hasKey $kv2 "roleIdSecretKey") (empty $kv2.roleIdSecretKey) -}}
 {{- required "secretBackend.kv2.roleIdSecretKey must not be empty when secretBackend.kv2.roleIdSecret is set" nil -}}
 {{- end -}}
-{{- if and $kv2.secretIdSecret (empty $kv2.secretIdSecretKey) -}}
+{{- if and $kv2.secretIdSecret (hasKey $kv2 "secretIdSecretKey") (empty $kv2.secretIdSecretKey) -}}
 {{- required "secretBackend.kv2.secretIdSecretKey must not be empty when secretBackend.kv2.secretIdSecret is set" nil -}}
 {{- end -}}
 {{- end -}}
@@ -30,16 +31,16 @@
 {{- if or $kv2.roleId $kv2.secretId $kv2.roleIdSecret $kv2.secretIdSecret -}}
 {{- required "secretBackend.kv2.roleId, secretId, roleIdSecret and secretIdSecret cannot be set when authMethod is userpass" nil -}}
 {{- end -}}
-{{- if and (empty $kv2.user) (empty $kv2.userSecret) -}}
+{{- if and (empty $kv2.user) (empty $kv2.userSecret) (empty (include "iceberg-catalog.kv2.catalogEnvSet" (dict "root" $root "name" "LAKEKEEPER__KV2__USER"))) -}}
 {{- required "secretBackend.kv2.user or secretBackend.kv2.userSecret is required when authMethod is userpass" nil -}}
 {{- end -}}
-{{- if and (empty $kv2.password) (empty $kv2.passwordSecret) -}}
+{{- if and (empty $kv2.password) (empty $kv2.passwordSecret) (empty (include "iceberg-catalog.kv2.catalogEnvSet" (dict "root" $root "name" "LAKEKEEPER__KV2__PASSWORD"))) -}}
 {{- required "secretBackend.kv2.password or secretBackend.kv2.passwordSecret is required when authMethod is userpass" nil -}}
 {{- end -}}
-{{- if and $kv2.userSecret (empty $kv2.userSecretKey) -}}
+{{- if and $kv2.userSecret (hasKey $kv2 "userSecretKey") (empty $kv2.userSecretKey) -}}
 {{- required "secretBackend.kv2.userSecretKey must not be empty when secretBackend.kv2.userSecret is set" nil -}}
 {{- end -}}
-{{- if and $kv2.passwordSecret (empty $kv2.passwordSecretKey) -}}
+{{- if and $kv2.passwordSecret (hasKey $kv2 "passwordSecretKey") (empty $kv2.passwordSecretKey) -}}
 {{- required "secretBackend.kv2.passwordSecretKey must not be empty when secretBackend.kv2.passwordSecret is set" nil -}}
 {{- end -}}
 {{- end -}}

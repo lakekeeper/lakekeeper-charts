@@ -28,7 +28,7 @@ At startup the server rejects credentials of the non-selected method (`user`/`pa
 - Add typed values under `secretBackend.kv2` for the auth method, optional auth mount, and AppRole credentials (inline and existing-secret reference), documented for helm-docs.
 - Render `LAKEKEEPER__KV2__AUTH_METHOD`, conditional `AUTH_MOUNT`, and only the selected method's inline credentials into the `<fullname>-config-envs` Secret.
 - Provide `ROLE_ID` / `SECRET_ID` from existing Secrets as `valueFrom.secretKeyRef` env entries in `iceberg-catalog.env.base` (so catalog, db-migration, task-worker and optimize-worker pods get them), and stop rendering `USER` / `PASSWORD` refs for `approle`.
-- Fail template rendering with an actionable message for a non-empty invalid `authMethod`, missing credentials, mixed credentials and empty secret key names when a secret name is set.
+- Fail template rendering with an actionable message for a non-empty invalid `authMethod`, missing credentials (unless supplied through existing catalog environment configuration), mixed credentials and empty secret key names when a secret name is set.
 - Treat a missing, `null` or empty `authMethod` as `userpass` (the server default), so `helm upgrade --reuse-values` from an older chart release keeps working.
 - Keep default `userpass` configurations and other secret backends unchanged.
 
@@ -107,6 +107,10 @@ The named template `iceberg-catalog.validate.kv2` in `_validations.tpl` is inclu
 
 Default key values (`username`, `password`, `role-id`, `secret-id`) alone never count as credentials and never trigger mixed-credential errors. The chart validates only shape/consistency; it does not require `url` or a valid `secretMount` (unchanged).
 
+Missing-credential checks also accept credentials supplied through existing catalog environment configuration, using the helper `iceberg-catalog.kv2.catalogEnvSet`: `catalog.config` with a non-empty value for `LAKEKEEPER__KV2__USER`, `LAKEKEEPER__KV2__PASSWORD`, `LAKEKEEPER__KV2__ROLE_ID` or `LAKEKEEPER__KV2__SECRET_ID`; `catalog.extraEnv` with an entry of that name (regardless of `value` or `valueFrom`); or any non-empty `catalog.extraEnvFrom`, which is treated as possibly providing the credentials because its contents cannot be inspected. Mixed credentials under `secretBackend.kv2` still fail, and missing credentials still fail when no inline, secret-ref or environment source exists.
+
+Secret key fields resolve through `iceberg-catalog.kv2.secretKey`: a present value is used as-is (including an explicit empty string), and an absent or `null` field uses the documented default. The empty-key checks fail only when the secret name is set and the key field is present and empty.
+
 ### Testing approach
 
 - `test/render/cases/fail-kv2-*.yaml` pin each validation message.
@@ -121,3 +125,5 @@ Follow `docs/superpowers/plans/2026-12-22-kv2-approle-auth.md`: values, effectiv
 ## Backwards compatibility (`--reuse-values`)
 
 `helm upgrade --reuse-values` from an older chart release may not provide the new `secretBackend.kv2.authMethod` key, and Helm drops a `null` override from values. Both leave `.Values.secretBackend.kv2.authMethod` missing (`nil`); an empty string `""` is also possible from explicit values. Because Sprig `default "userpass"` treats `nil` and `""` as empty, `iceberg-catalog.kv2.authMethod` returns `userpass` for all three, matching the server default. Validation, rendering (`AUTH_METHOD` and method gating) and `env.base` gating use that same effective value, so `--reuse-values` upgrades keep working without `--reset-then-reuse-values`. Non-empty invalid values continue to fail validation.
+
+The new secret-key fields (`userSecretKey`, `passwordSecretKey`, `roleIdSecretKey`, `secretIdSecretKey`) are absent when the merged values come from an older release; Helm coalesces both a missing key and a `null` override to an absent key. Absent keys resolve to their documented defaults through `iceberg-catalog.kv2.secretKey`, while an explicit empty key still fails validation when its secret name is set. Credentials configured through `catalog.config`, `catalog.extraEnv` or `catalog.extraEnvFrom` on older releases continue to satisfy the missing-credential validation.

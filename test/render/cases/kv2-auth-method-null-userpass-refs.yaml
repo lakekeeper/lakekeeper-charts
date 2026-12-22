@@ -4,4 +4,4 @@ secretBackend:
     url: "https://vault.example:8200"
     authMethod: null
     userSecret: "vault-user"
-    passwordSecret: "vault-password"
+    passwordSecret: "vault-password-fixture"

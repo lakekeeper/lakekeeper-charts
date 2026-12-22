@@ -85,13 +85,13 @@ spec:
             - name: LAKEKEEPER__KV2__USER
               valueFrom:
                 secretKeyRef:
-                  name: vault-user
-                  key: username
+                  name: "vault-user"
+                  key: "username"
             - name: LAKEKEEPER__KV2__PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: vault-password
-                  key: password
+                  name: "vault-password-fixture"
+                  key: "password"
             - name: LAKEKEEPER__PLACEHOLDER
               value: "placeholder"
           args:
@@ -136,13 +136,13 @@ spec:
             - name: LAKEKEEPER__KV2__USER
               valueFrom:
                 secretKeyRef:
-                  name: vault-user
-                  key: username
+                  name: "vault-user"
+                  key: "username"
             - name: LAKEKEEPER__KV2__PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: vault-password
-                  key: password
+                  name: "vault-password-fixture"
+                  key: "password"
             - name: LAKEKEEPER__PLACEHOLDER
               value: "placeholder"
           envFrom:
