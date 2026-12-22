@@ -217,7 +217,7 @@ secretBackend:
   kv2:
     url: "https://vault.example:8200"
     user: "vault-user"
-    password: "vault-password"
+    password: "vault-password-fixture"
 ```
 
 Create `test/render/secret-cases/secret-kv2-auth-method-empty.yaml`:
@@ -228,7 +228,7 @@ secretBackend:
     url: "https://vault.example:8200"
     authMethod: ""
     user: "vault-user"
-    password: "vault-password"
+    password: "vault-password-fixture"
 ```
 
 Create `test/render/secret-cases/secret-kv2-auth-method-null.yaml` (Helm removes the `null` override, the same as `--set secretBackend.kv2.authMethod=null`, leaving the key missing):
@@ -239,7 +239,7 @@ secretBackend:
     url: "https://vault.example:8200"
     authMethod: null
     user: "vault-user"
-    password: "vault-password"
+    password: "vault-password-fixture"
 ```
 
 Create `test/render/secret-cases/secret-kv2-approle-inline.yaml`:
@@ -302,7 +302,7 @@ Run: `UPDATE=1 just test-render`
 Expected: `upd  secret-kv2-userpass`, `upd  secret-kv2-auth-method-empty`, `upd  secret-kv2-auth-method-null`, `upd  secret-kv2-approle-inline`, `upd  secret-kv2-ignored-when-postgres`.
 
 Review the new goldens by decoding the `data` values (e.g. pipe the rendered Secret through `sed`/`base64 -d`, or decode each quoted value with `printf '%s' '<value>' | base64 -D` on macOS / `base64 -d` on GNU) and check:
-- `secret-kv2-userpass.yaml`, `secret-kv2-auth-method-empty.yaml` and `secret-kv2-auth-method-null.yaml`: each has `LAKEKEEPER__KV2__URL=https://vault.example:8200`, `LAKEKEEPER__KV2__AUTH_METHOD=userpass`, `LAKEKEEPER__KV2__USER=vault-user`, `LAKEKEEPER__KV2__PASSWORD=vault-password`, `LAKEKEEPER__KV2__SECRET_MOUNT=kv/data/iceberg`; no `AUTH_MOUNT`, `ROLE_ID`, `SECRET_ID`. The empty and null goldens must match the omitted-authMethod golden's KV2 entries.
+- `secret-kv2-userpass.yaml`, `secret-kv2-auth-method-empty.yaml` and `secret-kv2-auth-method-null.yaml`: each has `LAKEKEEPER__KV2__URL=https://vault.example:8200`, `LAKEKEEPER__KV2__AUTH_METHOD=userpass`, `LAKEKEEPER__KV2__USER=vault-user`, `LAKEKEEPER__KV2__PASSWORD=vault-password-fixture`, `LAKEKEEPER__KV2__SECRET_MOUNT=kv/data/iceberg`; no `AUTH_MOUNT`, `ROLE_ID`, `SECRET_ID`. The empty and null goldens must match the omitted-authMethod golden's KV2 entries.
 - `secret-kv2-approle-inline.yaml`: `URL`, `AUTH_METHOD=approle`, `AUTH_MOUNT=custom-approle`, `ROLE_ID=role-id`, `SECRET_ID=secret-id`, `SECRET_MOUNT=kv/data/iceberg`; no `USER`, `PASSWORD`.
 - `secret-kv2-ignored-when-postgres.yaml`: no `LAKEKEEPER__KV2__` key; `LAKEKEEPER__SECRET_BACKEND=Postgres`.
 
@@ -359,7 +359,7 @@ secretBackend:
   kv2:
     url: "https://vault.example:8200"
     userSecret: "vault-user"
-    passwordSecret: "vault-password"
+    passwordSecret: "vault-password-fixture"
 ```
 
 Create `test/render/cases/kv2-auth-method-null-userpass-refs.yaml` (Helm removes the `null` override, so the effective method falls back to `userpass`):
@@ -370,7 +370,7 @@ secretBackend:
     url: "https://vault.example:8200"
     authMethod: null
     userSecret: "vault-user"
-    passwordSecret: "vault-password"
+    passwordSecret: "vault-password-fixture"
 ```
 
 Create `test/render/cases/kv2-approle-inline-takes-precedence.yaml`:
@@ -405,7 +405,7 @@ Expected: `upd  kv2-approle-secret-refs`, `upd  kv2-userpass-secret-refs`, `upd 
 
 Review the `catalog-deployment.yaml` env section in each golden:
 - `kv2-approle-secret-refs.yaml`: contains `LAKEKEEPER__KV2__ROLE_ID` -> `secretKeyRef: { name: vault-role-id, key: role-id }` and `LAKEKEEPER__KV2__SECRET_ID` -> `secretKeyRef: { name: vault-secret-id, key: secret-id }`; no `LAKEKEEPER__KV2__USER` or `LAKEKEEPER__KV2__PASSWORD` entries.
-- `kv2-userpass-secret-refs.yaml` and `kv2-auth-method-null-userpass-refs.yaml`: contain `LAKEKEEPER__KV2__USER` -> `{ name: vault-user, key: username }` and `LAKEKEEPER__KV2__PASSWORD` -> `{ name: vault-password, key: password }`; no `ROLE_ID` or `SECRET_ID` entries. The null-authMethod golden has the same KV2 env entries as the userpass golden.
+- `kv2-userpass-secret-refs.yaml` and `kv2-auth-method-null-userpass-refs.yaml`: contain `LAKEKEEPER__KV2__USER` -> `{ name: vault-user, key: username }` and `LAKEKEEPER__KV2__PASSWORD` -> `{ name: vault-password-fixture, key: password }`; no `ROLE_ID` or `SECRET_ID` entries. The null-authMethod golden has the same KV2 env entries as the userpass golden.
 - `kv2-approle-inline-takes-precedence.yaml`: contains no `LAKEKEEPER__KV2__ROLE_ID` or `LAKEKEEPER__KV2__SECRET_ID` entries (inline values stay in the config-envs Secret).
 
 No existing golden should change (existing cases use the default `userpass` method or Postgres).
@@ -445,7 +445,7 @@ In `.github/workflows/lint-and-test.yaml`, step `Test KV2 secret mount rendering
             --show-only templates/config/secret-config-envs.yaml \
             --set secretBackend.type=KV2 \
             --set secretBackend.kv2.user=user \
-            --set secretBackend.kv2.password=password \
+            --set secretBackend.kv2.password=vault-password-fixture \
             --set-string secretBackend.kv2.secretMount="$secret_mount" \
             | grep -F "LAKEKEEPER__KV2__SECRET_MOUNT: \"$encoded_secret_mount\""
 ```
@@ -459,7 +459,7 @@ helm template issue-1918 charts/lakekeeper \
   --show-only templates/config/secret-config-envs.yaml \
   --set secretBackend.type=KV2 \
   --set secretBackend.kv2.user=user \
-  --set secretBackend.kv2.password=password \
+  --set secretBackend.kv2.password=vault-password-fixture \
   --set-string secretBackend.kv2.secretMount="$secret_mount" \
   | grep -F "LAKEKEEPER__KV2__SECRET_MOUNT: \"$encoded_secret_mount\""
 ```

@@ -97,13 +97,13 @@ The named template `iceberg-catalog.validate.kv2` in `_validations.tpl` is inclu
 | `approle` and any of `user`, `password`, `userSecret`, `passwordSecret` non-empty | `secretBackend.kv2.user, password, userSecret and passwordSecret cannot be set when authMethod is approle` |
 | `approle` and both `roleId` and `roleIdSecret` empty | `secretBackend.kv2.roleId or secretBackend.kv2.roleIdSecret is required when authMethod is approle` |
 | `approle` and both `secretId` and `secretIdSecret` empty | `secretBackend.kv2.secretId or secretBackend.kv2.secretIdSecret is required when authMethod is approle` |
-| `approle` and `roleIdSecret` set but `roleIdSecretKey` empty | `secretBackend.kv2.roleIdSecretKey must not be empty when secretBackend.kv2.roleIdSecret is set` |
-| `approle` and `secretIdSecret` set but `secretIdSecretKey` empty | `secretBackend.kv2.secretIdSecretKey must not be empty when secretBackend.kv2.secretIdSecret is set` |
+| `approle` and `roleIdSecret` set but `roleIdSecretKey` present and empty | `secretBackend.kv2.roleIdSecretKey must not be empty when secretBackend.kv2.roleIdSecret is set` |
+| `approle` and `secretIdSecret` set but `secretIdSecretKey` present and empty | `secretBackend.kv2.secretIdSecretKey must not be empty when secretBackend.kv2.secretIdSecret is set` |
 | `userpass` and any of `roleId`, `secretId`, `roleIdSecret`, `secretIdSecret` non-empty | `secretBackend.kv2.roleId, secretId, roleIdSecret and secretIdSecret cannot be set when authMethod is userpass` |
 | `userpass` and both `user` and `userSecret` empty | `secretBackend.kv2.user or secretBackend.kv2.userSecret is required when authMethod is userpass` |
 | `userpass` and both `password` and `passwordSecret` empty | `secretBackend.kv2.password or secretBackend.kv2.passwordSecret is required when authMethod is userpass` |
-| `userpass` and `userSecret` set but `userSecretKey` empty | `secretBackend.kv2.userSecretKey must not be empty when secretBackend.kv2.userSecret is set` |
-| `userpass` and `passwordSecret` set but `passwordSecretKey` empty | `secretBackend.kv2.passwordSecretKey must not be empty when secretBackend.kv2.passwordSecret is set` |
+| `userpass` and `userSecret` set but `userSecretKey` present and empty | `secretBackend.kv2.userSecretKey must not be empty when secretBackend.kv2.userSecret is set` |
+| `userpass` and `passwordSecret` set but `passwordSecretKey` present and empty | `secretBackend.kv2.passwordSecretKey must not be empty when secretBackend.kv2.passwordSecret is set` |
 
 Default key values (`username`, `password`, `role-id`, `secret-id`) alone never count as credentials and never trigger mixed-credential errors. The chart validates only shape/consistency; it does not require `url` or a valid `secretMount` (unchanged).
 
