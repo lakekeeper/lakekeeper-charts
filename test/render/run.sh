@@ -3,6 +3,7 @@
 #
 #   cases/<name>.yaml       must render; the worker output must equal golden/<name>.yaml
 #   cases/fail-<name>.yaml  must fail; the error must contain the text after "# expect: " on its first line
+#   secret-cases/<name>.yaml must render; the output of templates/config/secret-config-envs.yaml must equal golden/<name>.yaml
 #   With the workers off (the default), the output must have no worker, no OPTIMIZE__ variable and no worker count.
 #
 # UPDATE=1 rewrites the golden files. Needs `helm dependency build charts/lakekeeper` first.
@@ -26,6 +27,16 @@ normalize() {
     -e 's/^( +image: [^:]+:).*/\1<tag>/'
 }
 failed=0
+compare_golden() {
+  local name=$1 out=$2
+  if [ "${UPDATE:-0}" = 1 ]; then
+    echo "$out" >"golden/$name.yaml"; echo "upd  $name"
+  elif ! diff -u "golden/$name.yaml" <(echo "$out"); then
+    echo "FAIL $name: output differs from golden/$name.yaml (UPDATE=1 to accept)"; failed=1
+  else
+    echo "ok   $name"
+  fi
+}
 for f in cases/*.yaml; do
   name=$(basename "$f" .yaml)
   if [[ $name == fail-* ]]; then
@@ -41,14 +52,13 @@ for f in cases/*.yaml; do
     fi
   else
     out=$(helm template lk "$CHART" -n lk -f "$f" | pick | normalize)
-    if [ "${UPDATE:-0}" = 1 ]; then
-      echo "$out" >"golden/$name.yaml"; echo "upd  $name"
-    elif ! diff -u "golden/$name.yaml" <(echo "$out"); then
-      echo "FAIL $name: output differs from golden/$name.yaml (UPDATE=1 to accept)"; failed=1
-    else
-      echo "ok   $name"
-    fi
+    compare_golden "$name" "$out"
   fi
+done
+for f in secret-cases/*.yaml; do
+  name=$(basename "$f" .yaml)
+  out=$(helm template lk "$CHART" -n lk -f "$f" --show-only templates/config/secret-config-envs.yaml | normalize)
+  compare_golden "$name" "$out"
 done
 out=$(helm template lk "$CHART" -n lk --set lakekeeper.edition=plus --set lakekeeper.useLicenseSecret=false)
 if grep -qE '^kind: ScaledJob|optimize-worker|task-worker|OPTIMIZE__|LAKEKEEPER__TASK_[A-Z_]+_WORKERS' <<<"$out"; then
