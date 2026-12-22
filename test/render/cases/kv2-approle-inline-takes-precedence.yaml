@@ -1,0 +1,8 @@
+secretBackend:
+  type: KV2
+  kv2:
+    url: "https://vault.example:8200"
+    authMethod: "approle"
+    roleId: "inline-role-id"
+    roleIdSecret: "unused-role-secret"
+    secretId: "inline-secret-id"

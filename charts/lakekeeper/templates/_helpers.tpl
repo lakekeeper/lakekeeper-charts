@@ -244,6 +244,8 @@ OpenFGA credentials. Without `catalog.extraEnv`, which `iceberg-catalog.env` add
 {{- end }}
 
 {{- if eq "kv2" (lower .Values.secretBackend.type) }}
+{{- $authMethod := include "iceberg-catalog.kv2.authMethod" . }}
+{{- if eq $authMethod "userpass" }}
 {{- /* set LAKEKEEPER__KV2__USER */ -}}
 {{- if empty .Values.secretBackend.kv2.user }}
 {{- if .Values.secretBackend.kv2.userSecret }}
@@ -262,6 +264,29 @@ OpenFGA credentials. Without `catalog.extraEnv`, which `iceberg-catalog.env` add
     secretKeyRef:
       name: {{ .Values.secretBackend.kv2.passwordSecret }}
       key: {{ .Values.secretBackend.kv2.passwordSecretKey }}
+{{- end }}
+{{- end }}
+{{- else if eq $authMethod "approle" }}
+{{- /* set LAKEKEEPER__KV2__ROLE_ID */ -}}
+{{- if empty .Values.secretBackend.kv2.roleId }}
+{{- if .Values.secretBackend.kv2.roleIdSecret }}
+- name: LAKEKEEPER__KV2__ROLE_ID
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.secretBackend.kv2.roleIdSecret }}
+      key: {{ .Values.secretBackend.kv2.roleIdSecretKey }}
+{{- end }}
+{{- end }}
+
+{{- /* set LAKEKEEPER__KV2__SECRET_ID */ -}}
+{{- if empty .Values.secretBackend.kv2.secretId }}
+{{- if .Values.secretBackend.kv2.secretIdSecret }}
+- name: LAKEKEEPER__KV2__SECRET_ID
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.secretBackend.kv2.secretIdSecret }}
+      key: {{ .Values.secretBackend.kv2.secretIdSecretKey }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
