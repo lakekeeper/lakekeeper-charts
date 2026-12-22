@@ -61,6 +61,8 @@ jobs:
           helm template issue-1918 charts/lakekeeper \
             --show-only templates/config/secret-config-envs.yaml \
             --set secretBackend.type=KV2 \
+            --set secretBackend.kv2.user=user \
+            --set secretBackend.kv2.password=password \
             --set-string secretBackend.kv2.secretMount="$secret_mount" \
             | grep -F "LAKEKEEPER__KV2__SECRET_MOUNT: \"$encoded_secret_mount\""
 
