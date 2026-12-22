@@ -359,12 +359,20 @@ taskWorkers:
 | postgresql.userDatabase.password.value | string | `"password"` | Password of created user (if no existingSecret was specified) - defaults to "password" |
 | postgresql.userDatabase.user.secretKey | string | `nil` | Key of the existingSecret with database user |
 | postgresql.userDatabase.user.value | string | `"lakekeeper"` | User name with full access to user database (if no existingSecret was specified) - defaults to "lakekeeper" |
-| secretBackend.kv2.password | string | `""` | password for authentication consider using a secret for the password |
+| secretBackend.kv2.authMethod | string | `"userpass"` | authentication method for Vault KV2: "userpass" or "approle". A missing or empty value uses "userpass". |
+| secretBackend.kv2.authMount | string | `""` | path of the Vault authentication mount. Leave empty to use the default mount of the selected method (`userpass` or `approle`). |
+| secretBackend.kv2.password | string | `""` | password for authentication, used when the effective `authMethod` is "userpass" consider using a secret for the password |
 | secretBackend.kv2.passwordSecret | string | `""` | the name of a pre-created secret containing the KV2 password |
 | secretBackend.kv2.passwordSecretKey | string | `"password"` | the key within `kv2.passwordSecret` containing the password string |
+| secretBackend.kv2.roleId | string | `""` | Vault AppRole role ID for authentication, used when `authMethod` is "approle" consider using a secret for the role ID |
+| secretBackend.kv2.roleIdSecret | string | `""` | the name of a pre-created secret containing the Vault AppRole role ID |
+| secretBackend.kv2.roleIdSecretKey | string | `"role-id"` | the key within `kv2.roleIdSecret` containing the role ID string |
+| secretBackend.kv2.secretId | string | `""` | Vault AppRole secret ID for authentication, used when `authMethod` is "approle" consider using a secret for the secret ID |
+| secretBackend.kv2.secretIdSecret | string | `""` | the name of a pre-created secret containing the Vault AppRole secret ID |
+| secretBackend.kv2.secretIdSecretKey | string | `"secret-id"` | the key within `kv2.secretIdSecret` containing the secret ID string |
 | secretBackend.kv2.secretMount | string | `"kv/data/iceberg"` | path to the secret mount in the KV2 secret store. |
 | secretBackend.kv2.url | string | `""` | the URL of the KV2 secret store |
-| secretBackend.kv2.user | string | `""` | user name for authentication |
+| secretBackend.kv2.user | string | `""` | user name for authentication, used when the effective `authMethod` is "userpass" |
 | secretBackend.kv2.userSecret | string | `""` | the name of a pre-created secret containing the KV2 user |
 | secretBackend.kv2.userSecretKey | string | `"username"` | the key within `kv2.userSecret` containing the user string |
 | secretBackend.postgres.encryptionKeySecret | string | `""` | Name of the secret containing the encryption key. If not set, a random key is generated and stored in a secret. We recommend setting this to a pre-existing secret. If you loose the key, you loose access to all secrets. If this secret is not set here, we use helm's lookup function to not change the key on every upgrade. This is incompatible with some kubernetes tools such as ArgoCD: https://github.com/argoproj/argo-cd/issues/5202 Please ensure that you have the `encryptionKeySecret` field set if helm's lookup is not supported in your tool. |

@@ -1,0 +1,7 @@
+secretBackend:
+  type: KV2
+  kv2:
+    url: "https://vault.example:8200"
+    authMethod: null
+    userSecret: "vault-user"
+    passwordSecret: "vault-password-fixture"

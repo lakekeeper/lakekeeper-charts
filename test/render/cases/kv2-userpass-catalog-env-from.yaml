@@ -1,0 +1,8 @@
+secretBackend:
+  type: KV2
+  kv2:
+    url: "https://vault.example:8200"
+catalog:
+  extraEnvFrom:
+    - secretRef:
+        name: vault-kv2-credentials
