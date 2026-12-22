@@ -1,0 +1,10 @@
+secretBackend:
+  type: KV2
+  kv2:
+    url: "https://vault.example:8200"
+catalog:
+  extraEnv:
+    - name: '{{ "LAKEKEEPER__KV2__USER" }}'
+      value: "vault-user-fixture"
+    - name: '{{ "LAKEKEEPER__KV2__PASSWORD" }}'
+      value: "catalog-extra-env-templated-password-fixture"

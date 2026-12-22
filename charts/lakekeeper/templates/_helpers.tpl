@@ -25,12 +25,19 @@
 {{- .Values.secretBackend.kv2.authMethod | default "userpass" -}}
 {{- end -}}
 
-{{- /* Value of a KV2 secret key field: a present value (including an explicit empty string), otherwise the documented default. */ -}}
+{{- /* Value of a KV2 secret key field: a present non-nil value (including an explicit empty string), otherwise the documented default. */ -}}
 {{- define "iceberg-catalog.kv2.secretKey" -}}
-{{- if hasKey .kv2 .name -}}
+{{- if and (hasKey .kv2 .name) (not (kindIs "invalid" (index .kv2 .name))) -}}
 {{- index .kv2 .name -}}
 {{- else -}}
 {{- .default -}}
+{{- end -}}
+{{- end -}}
+
+{{- /* Whether a KV2 secret key field is present, non-nil and empty (an explicit empty key). */ -}}
+{{- define "iceberg-catalog.kv2.secretKeyExplicitlyEmpty" -}}
+{{- if and (hasKey .kv2 .name) (not (kindIs "invalid" (index .kv2 .name))) (empty (index .kv2 .name)) -}}
+true
 {{- end -}}
 {{- end -}}
 
@@ -43,13 +50,19 @@
 {{- $set = true -}}
 {{- end -}}
 {{- range $k, $v := ($root.Values.catalog.config | default dict) -}}
-{{- if and (eq $k $name) (not (empty $v)) -}}
+{{- if and (eq $k $name) (not (kindIs "invalid" $v)) (ne (toString $v) "") -}}
 {{- $set = true -}}
 {{- end -}}
 {{- end -}}
 {{- range ($root.Values.catalog.extraEnv | default list) -}}
-{{- if eq (toString .name) $name -}}
+{{- if kindIs "map" . -}}
+{{- $envName := "" -}}
+{{- if and (hasKey . "name") (not (kindIs "invalid" (index . "name"))) -}}
+{{- $envName = tpl (toString (index . "name")) $root -}}
+{{- end -}}
+{{- if eq $envName $name -}}
 {{- $set = true -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- if $set -}}true{{- end -}}

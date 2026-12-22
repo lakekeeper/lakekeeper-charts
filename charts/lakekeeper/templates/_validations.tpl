@@ -20,10 +20,10 @@
 {{- if and (empty $kv2.secretId) (empty $kv2.secretIdSecret) (empty (include "iceberg-catalog.kv2.catalogEnvSet" (dict "root" $root "name" "LAKEKEEPER__KV2__SECRET_ID"))) -}}
 {{- required "secretBackend.kv2.secretId or secretBackend.kv2.secretIdSecret is required when authMethod is approle" nil -}}
 {{- end -}}
-{{- if and $kv2.roleIdSecret (hasKey $kv2 "roleIdSecretKey") (empty $kv2.roleIdSecretKey) -}}
+{{- if and $kv2.roleIdSecret (include "iceberg-catalog.kv2.secretKeyExplicitlyEmpty" (dict "kv2" $kv2 "name" "roleIdSecretKey")) -}}
 {{- required "secretBackend.kv2.roleIdSecretKey must not be empty when secretBackend.kv2.roleIdSecret is set" nil -}}
 {{- end -}}
-{{- if and $kv2.secretIdSecret (hasKey $kv2 "secretIdSecretKey") (empty $kv2.secretIdSecretKey) -}}
+{{- if and $kv2.secretIdSecret (include "iceberg-catalog.kv2.secretKeyExplicitlyEmpty" (dict "kv2" $kv2 "name" "secretIdSecretKey")) -}}
 {{- required "secretBackend.kv2.secretIdSecretKey must not be empty when secretBackend.kv2.secretIdSecret is set" nil -}}
 {{- end -}}
 {{- end -}}
@@ -37,10 +37,10 @@
 {{- if and (empty $kv2.password) (empty $kv2.passwordSecret) (empty (include "iceberg-catalog.kv2.catalogEnvSet" (dict "root" $root "name" "LAKEKEEPER__KV2__PASSWORD"))) -}}
 {{- required "secretBackend.kv2.password or secretBackend.kv2.passwordSecret is required when authMethod is userpass" nil -}}
 {{- end -}}
-{{- if and $kv2.userSecret (hasKey $kv2 "userSecretKey") (empty $kv2.userSecretKey) -}}
+{{- if and $kv2.userSecret (include "iceberg-catalog.kv2.secretKeyExplicitlyEmpty" (dict "kv2" $kv2 "name" "userSecretKey")) -}}
 {{- required "secretBackend.kv2.userSecretKey must not be empty when secretBackend.kv2.userSecret is set" nil -}}
 {{- end -}}
-{{- if and $kv2.passwordSecret (hasKey $kv2 "passwordSecretKey") (empty $kv2.passwordSecretKey) -}}
+{{- if and $kv2.passwordSecret (include "iceberg-catalog.kv2.secretKeyExplicitlyEmpty" (dict "kv2" $kv2 "name" "passwordSecretKey")) -}}
 {{- required "secretBackend.kv2.passwordSecretKey must not be empty when secretBackend.kv2.passwordSecret is set" nil -}}
 {{- end -}}
 {{- end -}}
