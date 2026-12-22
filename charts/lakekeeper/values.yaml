@@ -646,9 +646,13 @@ secretBackend:
   kv2:
     # -- the URL of the KV2 secret store
     url: ""
-    # -- user name for authentication
+    # -- authentication method for Vault KV2: "userpass" or "approle". A missing or empty value uses "userpass".
+    authMethod: "userpass"
+    # -- path of the Vault authentication mount. Leave empty to use the default mount of the selected method (`userpass` or `approle`).
+    authMount: ""
+    # -- user name for authentication, used when the effective `authMethod` is "userpass"
     user: ""
-    # -- password for authentication
+    # -- password for authentication, used when the effective `authMethod` is "userpass"
     # consider using a secret for the password
     password: ""
     # -- path to the secret mount in the KV2 secret store.
@@ -661,6 +665,20 @@ secretBackend:
     passwordSecret: ""
     # -- the key within `kv2.passwordSecret` containing the password string
     passwordSecretKey: "password"
+    # -- Vault AppRole role ID for authentication, used when `authMethod` is "approle"
+    # consider using a secret for the role ID
+    roleId: ""
+    # -- the name of a pre-created secret containing the Vault AppRole role ID
+    roleIdSecret: ""
+    # -- the key within `kv2.roleIdSecret` containing the role ID string
+    roleIdSecretKey: "role-id"
+    # -- Vault AppRole secret ID for authentication, used when `authMethod` is "approle"
+    # consider using a secret for the secret ID
+    secretId: ""
+    # -- the name of a pre-created secret containing the Vault AppRole secret ID
+    secretIdSecret: ""
+    # -- the key within `kv2.secretIdSecret` containing the secret ID string
+    secretIdSecretKey: "secret-id"
 
 postgresql:
 

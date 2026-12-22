@@ -1,0 +1,5 @@
+# expect: secretBackend.kv2.user or secretBackend.kv2.userSecret is required when authMethod is userpass
+secretBackend:
+  type: KV2
+  kv2:
+    password: "p"

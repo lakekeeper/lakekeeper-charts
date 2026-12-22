@@ -1,0 +1,6 @@
+# expect: secretBackend.kv2.roleId or secretBackend.kv2.roleIdSecret is required when authMethod is approle
+secretBackend:
+  type: KV2
+  kv2:
+    authMethod: "approle"
+    secretId: "s"

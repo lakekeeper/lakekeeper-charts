@@ -1,0 +1,11 @@
+# expect: secretBackend.kv2.user, password, userSecret and passwordSecret cannot be set when authMethod is approle
+secretBackend:
+  type: KV2
+  kv2:
+    authMethod: "approle"
+    roleId: "r"
+    secretId: "s"
+    user: "u"
+    password: "p"
+    userSecret: "us"
+    passwordSecret: "ps"

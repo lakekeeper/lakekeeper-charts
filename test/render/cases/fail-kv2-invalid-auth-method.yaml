@@ -1,0 +1,7 @@
+# expect: secretBackend.kv2.authMethod must be "userpass" or "approle"
+secretBackend:
+  type: KV2
+  kv2:
+    authMethod: "AppRole"
+    user: "u"
+    password: "p"

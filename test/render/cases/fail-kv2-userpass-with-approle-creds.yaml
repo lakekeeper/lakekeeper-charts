@@ -1,0 +1,10 @@
+# expect: secretBackend.kv2.roleId, secretId, roleIdSecret and secretIdSecret cannot be set when authMethod is userpass
+secretBackend:
+  type: KV2
+  kv2:
+    user: "u"
+    password: "p"
+    roleId: "r"
+    secretId: "s"
+    roleIdSecret: "rs"
+    secretIdSecret: "ss"

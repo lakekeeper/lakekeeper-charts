@@ -20,6 +20,11 @@
 {{- printf "%s:%s" $repository $tag -}}
 {{- end -}}
 
+{{- /* Effective KV2 auth method: missing, null or empty uses the server default "userpass". */ -}}
+{{- define "iceberg-catalog.kv2.authMethod" -}}
+{{- .Values.secretBackend.kv2.authMethod | default "userpass" -}}
+{{- end -}}
+
 {{/*
 Define the image configs for catalog containers
 */}}
