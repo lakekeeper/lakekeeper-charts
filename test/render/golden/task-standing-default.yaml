@@ -207,7 +207,6 @@ spec:
             limits:
               cpu: "1"
               memory: "4Gi"
-
 ---
 # Source: lakekeeper/templates/catalog/catalog-deployment.yaml
 apiVersion: apps/v1

@@ -237,7 +237,6 @@ spec:
         - name: spill
           emptyDir:
             sizeLimit: "8Gi"
-
 ---
 # Source: lakekeeper/templates/optimize/optimize-deployment.yaml
 apiVersion: apps/v1
@@ -494,7 +493,6 @@ spec:
                 resources:
                   requests:
                     storage: "32Gi"
-
 ---
 # Source: lakekeeper/templates/catalog/catalog-deployment.yaml
 apiVersion: apps/v1

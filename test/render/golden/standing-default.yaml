@@ -235,7 +235,6 @@ spec:
         - name: spill
           emptyDir:
             sizeLimit: "8Gi"
-
 ---
 # Source: lakekeeper/templates/catalog/catalog-deployment.yaml
 apiVersion: apps/v1

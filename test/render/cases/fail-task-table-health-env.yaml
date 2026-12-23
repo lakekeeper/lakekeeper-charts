@@ -1,0 +1,11 @@
+# expect: taskWorkers.extraEnv: the chart sets LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS for task workers; remove it.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  extraEnv:
+    - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+      value: "2"
+  groups:
+    snapshots-and-orphans:
+      mode: standing

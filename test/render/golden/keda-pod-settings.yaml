@@ -335,7 +335,6 @@ spec:
     app.kubernetes.io/name: lakekeeper
     app.kubernetes.io/instance: lk
     app.kubernetes.io/component: catalog
-
 ---
 # Source: lakekeeper/templates/catalog/catalog-deployment.yaml
 apiVersion: apps/v1
