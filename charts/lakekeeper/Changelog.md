@@ -11,8 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * By default, the catalog, db-migration and worker Pods use the `RuntimeDefault` seccomp profile, and their Lakekeeper containers and the OPA sidecar run with `allowPrivilegeEscalation: false`, `runAsNonRoot: true` and `capabilities.drop: [ALL]`. To turn off one of these settings in `catalog.podSecurityContext` or `catalog.containerSecurityContext`, set it to `null` in your values, for example `catalog.containerSecurityContext.runAsNonRoot: null`. After `helm upgrade --reuse-values` from an older chart, use `--reset-then-reuse-values` to get these defaults.
 
 ### Added
+* `taskWorkers.groups`: a group can run the queue `table_health`, so that table health is measured in worker Pods. Needs a Lakekeeper version with table health.
 
 ### Fixed
+* Optimize and task workers run only the tasks of their own queues, also with Lakekeeper versions that have table health or backups. Before, each worker Pod also measured tables, and ran backup tasks when `catalog.config` set backup worker counts. The chart now sets `LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS` and the `LAKEKEEPER__TASK_BACKUP_*_WORKERS` counts of these Pods. If you set one of them in the `extraEnv` of `optimizeWorkers`, `taskWorkers` or one of their size classes or groups, remove it: the chart refuses it there.
 
 ## [0.16.0] - 2026-12-08
 

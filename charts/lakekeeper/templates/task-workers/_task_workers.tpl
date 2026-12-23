@@ -38,10 +38,25 @@ does not set it. Context: the group.
 {{- end }}
 
 {{/*
-The tasks one worker Pod of a group runs at the same time. Context: the group.
+The companion queues of the queues of a group, as a JSON list, see "lakekeeper.workers.queues". Context: the group.
+*/}}
+{{- define "lakekeeper.taskWorkers.companionQueues" -}}
+{{- $companions := list }}
+{{- range include "lakekeeper.workers.queues" . | fromYamlArray }}
+{{- if and .companionQueue (has .name $.queues) }}
+{{- $companions = append $companions .companionQueue }}
+{{- end }}
+{{- end }}
+{{- toJson $companions -}}
+{{- end }}
+
+{{/*
+The tasks one worker Pod of a group runs at the same time: concurrencyPerQueue of each queue, and one of each
+companion queue. Context: the group.
 */}}
 {{- define "lakekeeper.taskWorkers.tasksPerPod" -}}
-{{- mul (int64 (include "lakekeeper.taskWorkers.concurrency" .)) (len .queues) -}}
+{{- $companions := include "lakekeeper.taskWorkers.companionQueues" . | fromJsonArray }}
+{{- add (mul (int64 (include "lakekeeper.taskWorkers.concurrency" .)) (len .queues)) (len $companions) -}}
 {{- end }}
 
 {{/*
@@ -91,8 +106,11 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- /* `helm upgrade --reuse-values` from chart 0.15 keeps the old values, which have no taskWorkers. */}}
 {{- $c := .Values.taskWorkers | default dict }}
 {{- $queues := dict }}
+{{- $catalogOnly := dict }}
 {{- range include "lakekeeper.workers.queues" . | fromYamlArray }}
-{{- if ne .name "optimize" }}
+{{- if eq (toString .inGroups) "false" }}
+{{- $_ := set $catalogOnly .name . }}
+{{- else if ne .name "optimize" }}
 {{- $_ := set $queues .name . }}
 {{- end }}
 {{- end }}
@@ -120,6 +138,9 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- range $queue := (kindIs "slice" $group.queues | ternary $group.queues list) }}
 {{- if eq (toString $queue) "optimize" }}
 {{- fail (printf "%s.queues: optimize cannot be in a group. Optimize workers need size classes and a spill disk: use optimizeWorkers." $path) }}
+{{- end }}
+{{- if hasKey $catalogOnly (toString $queue) }}
+{{- fail (printf "%s.queues: %s cannot be in a group in this chart version. The catalog Pods run it: set %s in catalog.config." $path $queue (get $catalogOnly $queue).variable) }}
 {{- end }}
 {{- if not (hasKey $queues (toString $queue)) }}
 {{- fail (printf "%s.queues: this chart version does not know the task queue %q. It knows %s. For a queue of a newer Lakekeeper version, upgrade the chart." $path (toString $queue) (join ", " $queueNames)) }}

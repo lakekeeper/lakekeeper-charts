@@ -1,4 +1,4 @@
-# expect: taskWorkers.groups.snapshots-and-orphans.queues: this chart version does not know the task queue "expire_snapshot". It knows expire_snapshots, remove_orphan_files, soft_deletion, tabular_purge, task_log_cleanup.
+# expect: taskWorkers.groups.snapshots-and-orphans.queues: this chart version does not know the task queue "expire_snapshot". It knows expire_snapshots, remove_orphan_files, soft_deletion, table_health, tabular_purge, task_log_cleanup.
 # Checked in mode catalog too, so that the typo shows before the group moves.
 lakekeeper:
   edition: plus

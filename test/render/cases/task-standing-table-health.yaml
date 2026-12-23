@@ -1,0 +1,21 @@
+# Lakekeeper Plus: table health in standing Pods next to optimize workers. The backup worker counts of the catalog do
+# not reach the worker Pods. A Pod runs 1 measurement and 1 enumeration at a time: 8 read and 6 write connections.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+catalog:
+  config:
+    LAKEKEEPER__BACKUP__AVAILABLE: "true"
+    LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS: "1"
+    LAKEKEEPER__TASK_BACKUP_DATA_WORKERS: "2"
+    LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS: "1"
+optimizeWorkers:
+  enabled: true
+  mode: standing
+taskWorkers:
+  groups:
+    health:
+      mode: standing
+      queues: [table_health]
+      resources: { cpu: "1", memory: 2Gi }
+      standing: { replicas: 1 }
