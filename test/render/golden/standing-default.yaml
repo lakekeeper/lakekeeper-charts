@@ -111,6 +111,8 @@ spec:
               value: "0"
             - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
               value: "0"
+            - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+              value: "0"
             - name: LAKEKEEPER__TASK_DRAIN_TIMEOUT
               value: 0s
             - name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS
@@ -185,6 +187,8 @@ spec:
               value: "0"
             - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
               value: "0"
+            - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+              value: "0"
             - name: LAKEKEEPER__TASK_DRAIN_TIMEOUT
               value: 0s
             - name: LAKEKEEPER__PG_READ_POOL_CONNECTIONS
@@ -231,6 +235,7 @@ spec:
         - name: spill
           emptyDir:
             sizeLimit: "8Gi"
+
 ---
 # Source: lakekeeper/templates/catalog/catalog-deployment.yaml
 apiVersion: apps/v1

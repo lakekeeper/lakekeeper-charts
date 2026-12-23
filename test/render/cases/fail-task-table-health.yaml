@@ -1,0 +1,8 @@
+# expect: taskWorkers.groups.health.queues: table_health cannot be in a group. The catalog Pods run it.
+taskWorkers:
+  groups:
+    health:
+      mode: standing
+      queues: [table_health]
+      resources: { cpu: "1", memory: 1Gi }
+      standing: { replicas: 1 }

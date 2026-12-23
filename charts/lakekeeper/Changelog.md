@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Fixed
+* Optimize and task workers no longer run `table_health` tasks: the chart sets `LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS` to `0` for them, and the catalog Pods run these tasks. Before, with a Lakekeeper version that has table health, each worker Pod also measured tables, which its CPU and memory are not sized for. If you set this variable in the `extraEnv` of `optimizeWorkers`, `taskWorkers` or one of their size classes or groups, remove it: the chart refuses it there.
 
 ## [0.16.0] - 2026-12-08
 

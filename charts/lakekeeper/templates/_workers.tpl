@@ -102,6 +102,9 @@ version that supports the Lakekeeper version that adds it.
 - name: task_log_cleanup
   variable: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
   edition: core
+- name: table_health
+  variable: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+  edition: core
 {{- end }}
 
 {{/*

@@ -126,6 +126,8 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -196,6 +198,8 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -248,6 +252,7 @@ spec:
           - name: spill
             emptyDir:
               sizeLimit: "2560Mi"
+
 ---
 # Source: lakekeeper/templates/optimize/optimize-scaledjob.yaml
 apiVersion: keda.sh/v1alpha1
@@ -376,6 +381,8 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -444,6 +451,8 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -494,6 +503,7 @@ spec:
           - name: spill
             emptyDir:
               sizeLimit: "10Gi"
+
 ---
 # Source: lakekeeper/templates/optimize/optimize-scaledjob.yaml
 apiVersion: keda.sh/v1alpha1
@@ -626,6 +636,8 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -693,6 +705,8 @@ spec:
               - name: LAKEKEEPER__TASK_TABULAR_PURGE_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
@@ -771,6 +785,7 @@ spec:
     app.kubernetes.io/name: lakekeeper
     app.kubernetes.io/instance: lk
     app.kubernetes.io/component: catalog
+
 ---
 # Source: lakekeeper/templates/catalog/catalog-deployment.yaml
 apiVersion: apps/v1

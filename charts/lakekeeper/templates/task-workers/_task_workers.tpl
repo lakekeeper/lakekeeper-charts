@@ -92,7 +92,7 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- $c := .Values.taskWorkers | default dict }}
 {{- $queues := dict }}
 {{- range include "lakekeeper.workers.queues" . | fromYamlArray }}
-{{- if ne .name "optimize" }}
+{{- if not (has .name (list "optimize" "table_health")) }}
 {{- $_ := set $queues .name . }}
 {{- end }}
 {{- end }}
@@ -120,6 +120,10 @@ Checks the taskWorkers values; fails the render with a message that names the se
 {{- range $queue := (kindIs "slice" $group.queues | ternary $group.queues list) }}
 {{- if eq (toString $queue) "optimize" }}
 {{- fail (printf "%s.queues: optimize cannot be in a group. Optimize workers need size classes and a spill disk: use optimizeWorkers." $path) }}
+{{- end }}
+{{- /* LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS also runs the queue table_health_enumeration, which has no KEDA trigger. */}}
+{{- if eq (toString $queue) "table_health" }}
+{{- fail (printf "%s.queues: table_health cannot be in a group. The catalog Pods run it." $path) }}
 {{- end }}
 {{- if not (hasKey $queues (toString $queue)) }}
 {{- fail (printf "%s.queues: this chart version does not know the task queue %q. It knows %s. For a queue of a newer Lakekeeper version, upgrade the chart." $path (toString $queue) (join ", " $queueNames)) }}
