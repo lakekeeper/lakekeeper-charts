@@ -1,0 +1,10 @@
+# Lakekeeper (core): table health in KEDA Jobs. The ScaledJob has a second trigger, with targetValue 1, for
+# table_health_enumeration. A Pod runs 2 measurements and 1 enumeration at a time: 11 read and 8 write connections.
+taskWorkers:
+  groups:
+    health:
+      mode: keda
+      queues: [table_health]
+      concurrencyPerQueue: 2
+      resources: { cpu: "1", memory: 2Gi }
+      keda: { maxJobs: 2 }

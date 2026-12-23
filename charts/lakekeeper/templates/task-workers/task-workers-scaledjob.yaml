@@ -37,6 +37,16 @@ spec:
         targetValue: {{ include "lakekeeper.taskWorkers.concurrency" $group | quote }}
         activationTargetValue: "0"
     {{- end }}
+    {{- range include "lakekeeper.taskWorkers.companionQueues" $group | fromJsonArray }}
+    - type: metrics-api
+      metadata:
+        url: {{ printf "http://%s.%s.svc.%s:9000/task-queue/%s/demand" (include "lakekeeper.workers.metricsServiceName" $) $.Release.Namespace $.Values.clusterDomain . | quote }}
+        format: json
+        valueLocation: demand
+        # Each Job runs one worker of this queue, whatever `concurrencyPerQueue` is.
+        targetValue: "1"
+        activationTargetValue: "0"
+    {{- end }}
   jobTargetRef:
     parallelism: 1
     completions: 1

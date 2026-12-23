@@ -79,7 +79,8 @@ when the duration does not parse: Lakekeeper reads a value without a unit as a n
 
 {{/*
 The task queues of Lakekeeper, as a YAML list: the queue name, the variable of its worker count, and the edition
-that has it (`core`: both editions). A worker sets the count of its own queues and 0 for all others, so that it runs
+that has it (`core`: both editions). `companionQueue` names a queue that the same variable gives one more worker per
+process; it scales with its queue. `inGroups: false` keeps a queue out of `taskWorkers.groups`. A worker sets the count of its own queues and 0 for all others, so that it runs
 only the tasks it is sized for. Lakekeeper ignores the variable of a queue it does not know. Add a queue in the chart
 version that supports the Lakekeeper version that adds it.
 */}}
@@ -105,6 +106,19 @@ version that supports the Lakekeeper version that adds it.
 - name: table_health
   variable: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
   edition: core
+  companionQueue: table_health_enumeration
+- name: backup_capture
+  variable: LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS
+  edition: plus
+  inGroups: false
+- name: backup_data
+  variable: LAKEKEEPER__TASK_BACKUP_DATA_WORKERS
+  edition: plus
+  inGroups: false
+- name: backup_restore
+  variable: LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS
+  edition: plus
+  inGroups: false
 {{- end }}
 
 {{/*

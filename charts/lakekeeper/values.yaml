@@ -520,10 +520,12 @@ taskWorkers:
   #                      `keda`: in worker Pods that KEDA starts only when there is work. Needs KEDA.
   #                      With `standing` or `keda`, the catalog Pods stop running the group's queues.
   # queues               The task queues of the group. All editions: `soft_deletion`, `tabular_purge`,
-  #                      `task_log_cleanup`. Lakekeeper Plus: `expire_snapshots`, `remove_orphan_files`.
+  #                      `task_log_cleanup`, and `table_health` with a Lakekeeper version that has table health.
+  #                      Lakekeeper Plus: `expire_snapshots`, `remove_orphan_files`.
   #                      A queue can be in only one group with `standing` or `keda`.
   # concurrencyPerQueue  How many tasks of each queue one worker Pod runs at a time. Default 1. Each task needs
   #                      memory and up to 5 Postgres connections, and each Pod 4 more connections.
+  #                      With `table_health`, each Pod runs one more task at a time, which finds the tables to measure.
   # resources            `cpu` and `memory` of each worker Pod.
   # keda.maxJobs         The most worker Pods at a time (`keda`).
   # standing.replicas    The number of worker Pods (`standing`).

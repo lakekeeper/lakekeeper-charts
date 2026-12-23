@@ -1,0 +1,11 @@
+# expect: taskWorkers.groups.backups.queues: backup_data cannot be in a group in this chart version. The catalog Pods run it: set LAKEKEEPER__TASK_BACKUP_DATA_WORKERS in catalog.config.
+lakekeeper:
+  edition: plus
+  useLicenseSecret: false
+taskWorkers:
+  groups:
+    backups:
+      mode: standing
+      queues: [backup_data]
+      resources: { cpu: "1", memory: 1Gi }
+      standing: { replicas: 1 }

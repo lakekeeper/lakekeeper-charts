@@ -128,6 +128,12 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_DATA_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -199,6 +205,12 @@ spec:
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_DATA_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
@@ -382,6 +394,12 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_DATA_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -451,6 +469,12 @@ spec:
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_DATA_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
@@ -636,6 +660,12 @@ spec:
                 value: "0"
               - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
                 value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_DATA_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS
+                value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
               - name: LAKEKEEPER__TASK_MAX_LIFETIME
@@ -705,6 +735,12 @@ spec:
               - name: LAKEKEEPER__TASK_LOG_CLEANUP_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_TABLE_HEALTH_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_CAPTURE_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_DATA_WORKERS
+                value: "0"
+              - name: LAKEKEEPER__TASK_BACKUP_RESTORE_WORKERS
                 value: "0"
               - name: LAKEKEEPER__TASK_IDLE_EXIT_AFTER
                 value: 180s
